@@ -59,13 +59,19 @@ public class EmployeeService {
 
         boolean isSelf = viewer != null && viewer.employeeId().equals(employeeId);
 
-        return buildDetail(employee, isAdmin || isSelf);
+        // role は本人のときだけ。ADMIN にも他人の role は返さない
+        // （他人の権限を知る必要がどこにも無いため）
+        return buildDetail(employee, isAdmin || isSelf, isSelf);
     }
 
     /**
      * ログイン中の本人の詳細を取得する（API 1.5）。
      *
-     * <p>本人なので機密項目（email / tel）は必ず含める。
+     * <p>本人なので機密項目（email / tel）と {@code role} を含める。
+     *
+     * <p>role を返すのは、クライアントが再読み込み後に自分の権限を判定
+     * できるようにするため。role はログイン応答（1.1）にしか無く、
+     * それだけだと管理メニューを出すかどうかが決まらない。
      */
     @Transactional(readOnly = true)
     public EmployeeDetailResponse findMe(AuthenticatedEmployee viewer) {
@@ -73,7 +79,7 @@ public class EmployeeService {
                 .orElseThrow(() -> ApiException.unauthorized(
                         "ログイン中の社員が見つかりません。再度ログインしてください"));
 
-        return buildDetail(employee, true);
+        return buildDetail(employee, true, true);
     }
 
     /**
@@ -82,13 +88,15 @@ public class EmployeeService {
      * <p>登録・更新（API 6.1 / 6.2）のレスポンスに使う。実行者が ADMIN で
      * あることは呼び出し側（{@link EmployeeAdminService}）で担保されているため、
      * 機密項目を含めて返す。
+     *
+     * <p>role は含めない。対象は他人なので、本人だけに返す方針に従う。
      */
     @Transactional(readOnly = true)
     public EmployeeDetailResponse findDetailAsAdmin(Long employeeId) {
         Employee employee = employeeRepository.findWithMastersByEmployeeId(employeeId)
                 .orElseThrow(() -> ApiException.notFound("指定された社員が見つかりません"));
 
-        return buildDetail(employee, true);
+        return buildDetail(employee, true, false);
     }
 
     /**
@@ -227,8 +235,9 @@ public class EmployeeService {
             employee.setSelfPr(request.selfPr());
         }
 
-        // 本人の操作なので機密項目を含めて返す
-        return buildDetail(employee, true);
+        // 本人の操作なので機密項目と role を含めて返す。
+        // GET /me と同じ形にしておく（本人の情報を返す経路で形が違うと混乱する）
+        return buildDetail(employee, true, true);
     }
 
     /**
@@ -242,13 +251,16 @@ public class EmployeeService {
      * <p>一覧（API 2.1）では紐付けの3本が件数分繰り返されるため、
      * そちらは社員IDをまとめて渡す形（{@code IN} 句）に変える必要がある。
      */
-    private EmployeeDetailResponse buildDetail(Employee employee, boolean includeConfidential) {
+    private EmployeeDetailResponse buildDetail(
+            Employee employee, boolean includeConfidential, boolean includeRole) {
+
         Long id = employee.getEmployeeId();
         return EmployeeDetailResponse.from(
                 employee,
                 employeeSkillRepository.findByEmployeeEmployeeId(id),
                 employeeCertificationRepository.findByEmployeeEmployeeId(id),
                 employeeProjectRepository.findByEmployeeEmployeeId(id),
-                includeConfidential);
+                includeConfidential,
+                includeRole);
     }
 }
