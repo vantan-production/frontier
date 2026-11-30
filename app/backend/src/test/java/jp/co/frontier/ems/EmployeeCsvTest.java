@@ -121,6 +121,17 @@ class EmployeeCsvTest extends ApiTestBase {
         }
 
         @Test
+        /**
+         * 行数上限の超過は 422（仕様書 10.1）。
+         *
+         * <p><b>このテストはファイルサイズの上限を検証できない。</b>
+         * MockMvc の {@code MockMultipartFile} はサーブレットコンテナの
+         * multipart 解析を通らないため、{@code spring.servlet.multipart.max-file-size}
+         * が適用されない。実際には 10,001行は約1.1MBあり、既定の1MB設定では
+         * Spring の層で 413 になってここまで到達しないが、このテストは通ってしまう。
+         *
+         * <p>そのためサイズ上限の確認は実際のコンテナに対して行う必要がある。
+         */
         @DisplayName("行数上限を超えると422")
         void 行数上限() throws Exception {
             String token = loginAndGetAccessToken(ADMIN_EMAIL);
