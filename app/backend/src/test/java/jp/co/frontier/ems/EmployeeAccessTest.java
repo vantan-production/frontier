@@ -85,6 +85,75 @@ class EmployeeAccessTest extends ApiTestBase {
         }
     }
 
+    /**
+     * role は本人が自分を見るときだけ返す。
+     *
+     * <p>クライアントが再読み込み後に自分の権限を判定できるようにするため
+     * {@code GET /me} に含めている。一方で他人の権限を知る必要はどこにも
+     * 無いので、ADMIN にも他人の role は返さない。
+     */
+    @Nested
+    @DisplayName("role の出し分け")
+    class roleの出し分け {
+
+        @Test
+        @DisplayName("GET /me には role が含まれる")
+        void meにはroleがある() throws Exception {
+            String token = loginAndGetAccessToken(一般社員のメール);
+
+            mockMvc.perform(get("/v1/me").header("Authorization", "Bearer " + token))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.role").value("EMPLOYEE"));
+        }
+
+        @Test
+        @DisplayName("ADMINの GET /me では role が ADMIN になる")
+        void ADMINのme() throws Exception {
+            String token = loginAndGetAccessToken(ADMIN_EMAIL);
+
+            mockMvc.perform(get("/v1/me").header("Authorization", "Bearer " + token))
+                    .andExpect(jsonPath("$.data.role").value("ADMIN"));
+        }
+
+        @Test
+        @DisplayName("自分自身を社員詳細で見ても role が含まれる")
+        void 自分自身の詳細() throws Exception {
+            String token = loginAndGetAccessToken(一般社員のメール);
+
+            mockMvc.perform(get(詳細(一般社員の社員番号)).header("Authorization", "Bearer " + token))
+                    .andExpect(jsonPath("$.data.role").value("EMPLOYEE"));
+        }
+
+        /** ADMIN であっても他人の role は返さない。 */
+        @Test
+        @DisplayName("ADMINが他人を見ても role はキーごと省略される")
+        void ADMINは他人のroleを見られない() throws Exception {
+            String token = loginAndGetAccessToken(ADMIN_EMAIL);
+
+            mockMvc.perform(get(詳細(他人の社員番号)).header("Authorization", "Bearer " + token))
+                    .andExpect(status().isOk())
+                    // email は見えるが role は見えない
+                    .andExpect(jsonPath("$.data.email").exists())
+                    .andExpect(jsonPath("$.data.role").doesNotExist());
+        }
+
+        @Test
+        @DisplayName("一般社員が他人を見ても role は省略される")
+        void 一般社員は他人のroleを見られない() throws Exception {
+            String token = loginAndGetAccessToken(一般社員のメール);
+
+            mockMvc.perform(get(詳細(他人の社員番号)).header("Authorization", "Bearer " + token))
+                    .andExpect(jsonPath("$.data.role").doesNotExist());
+        }
+
+        @Test
+        @DisplayName("未認証では role は省略される")
+        void 未認証() throws Exception {
+            mockMvc.perform(get(詳細(他人の社員番号)))
+                    .andExpect(jsonPath("$.data.role").doesNotExist());
+        }
+    }
+
     @Nested
     @DisplayName("退職者の閲覧")
     class 退職者 {

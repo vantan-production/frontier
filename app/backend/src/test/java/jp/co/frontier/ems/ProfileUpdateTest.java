@@ -86,6 +86,19 @@ class ProfileUpdateTest extends ApiTestBase {
                 .andExpect(jsonPath("$.data.skills").isArray());
     }
 
+    /** GET /me と同じ形にしておく。本人の情報を返す経路で形が違うと混乱するため。 */
+    @Test
+    @DisplayName("更新後のレスポンスにも role が含まれる")
+    void レスポンスにroleが含まれる() throws Exception {
+        String token = loginAndGetAccessToken(対象のメール);
+
+        mockMvc.perform(update(token, """
+                        {"hobby":"将棋"}
+                        """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.role").value("EMPLOYEE"));
+    }
+
     @Test
     @DisplayName("趣味が255文字を超えると422")
     void 趣味の文字数超過() throws Exception {
