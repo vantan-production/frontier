@@ -16,368 +16,51 @@ type Employee = {
   status: "在席" | "外出中" | "離席中";
 };
 
-const employees: Employee[] = [
-  {
-    id: 1,
-    name: "山田 太郎",
-    role: "シニアエンジニア",
-    dept: "開発部",
-    floor: "本社 3F",
-    seat: "A-14",
-    year: "2017",
-    skills: ["Java", "AWS", "Docker", "SQL"],
-    pr: "山岳部所属。休日は登山でリフレッシュ。大規模システムの設計が得意です。",
-    status: "在席",
-  },
-  {
-    id: 2,
-    name: "佐藤 花子",
-    role: "プロジェクトマネージャー",
-    dept: "営業部",
-    floor: "本社 4F",
-    seat: "B-07",
-    year: "2015",
-    skills: ["PMP", "Python", "SQL", "Excel"],
-    pr: "料理とランニングが趣味。チームのまとめ役として日々奮闘中！",
-    status: "外出中",
-  },
-  {
-    id: 3,
-    name: "鈴木 一郎",
-    role: "インフラエンジニア",
-    dept: "開発部",
-    floor: "技術センター 1F",
-    seat: "C-03",
-    year: "2019",
-    skills: ["AWS", "Docker", "Linux", "Terraform"],
-    pr: "インフラの安定稼働を守るのが使命です。",
-    status: "在席",
-  },
-  {
-    id: 4,
-    name: "田中 めぐみ",
-    role: "UIデザイナー",
-    dept: "マーケティング部",
-    floor: "本社 3F",
-    seat: "A-09",
-    year: "2020",
-    skills: ["Figma", "React", "CSS", "Adobe XD"],
-    pr: "音楽とデザインが好き。使いやすいUI設計を追求しています。",
-    status: "在席",
-  },
-  {
-    id: 5,
-    name: "伊藤 健",
-    role: "営業リーダー",
-    dept: "営業部",
-    floor: "本社 4F",
-    seat: "B-12",
-    year: "2014",
-    skills: ["営業", "Excel", "Salesforce"],
-    pr: "お客様との信頼構築を大切にしています。",
-    status: "在席",
-  },
-  {
-    id: 6,
-    name: "小林 さくら",
-    role: "人事担当",
-    dept: "人事部",
-    floor: "本社 5F",
-    seat: "D-01",
-    year: "2018",
-    skills: ["採用", "労務", "Excel"],
-    pr: "社員のキャリア支援に力を入れています。",
-    status: "離席中",
-  },
-  {
-    id: 7,
-    name: "中村 浩二",
-    role: "Webエンジニア",
-    dept: "開発部",
-    floor: "技術センター 2F",
-    seat: "C-11",
-    year: "2021",
-    skills: ["React", "Node.js", "TypeScript"],
-    pr: "フロントエンドからバックエンドまで幅広く対応します。",
-    status: "在席",
-  },
-  {
-    id: 8,
-    name: "高橋 美咲",
-    role: "経営企画担当",
-    dept: "経営企画室",
-    floor: "本社 5F",
-    seat: "D-05",
-    year: "2016",
-    skills: ["Excel", "SQL", "財務分析"],
-    pr: "データから経営の意思決定をサポートします。",
-    status: "外出中",
-  },
-  {
-    id: 9,
-    name: "渡辺 剛",
-    role: "シニアエンジニア",
-    dept: "開発部",
-    floor: "本社 3F",
-    seat: "A-18",
-    year: "2013",
-    skills: ["Java", "Spring Boot", "Oracle"],
-    pr: "技術力でビジネスの課題を解決するのが好きです。",
-    status: "在席",
-  },
-  {
-    id: 10,
-    name: "松本 えり",
-    role: "マーケター",
-    dept: "マーケティング部",
-    floor: "本社 4F",
-    seat: "B-04",
-    year: "2022",
-    skills: ["SEO", "Google Ads", "Analytics"],
-    pr: "データを活用したマーケティングに取り組んでいます。",
-    status: "在席",
-  },
-  {
-    id: 11,
-    name: "加藤 龍一",
-    role: "総務リーダー",
-    dept: "総務部",
-    floor: "本社 5F",
-    seat: "D-08",
-    year: "2010",
-    skills: ["施設管理", "法務", "Excel"],
-    pr: "縁の下の力持ちとして会社を支えます。",
-    status: "在席",
-  },
-  {
-    id: 12,
-    name: "井上 さやか",
-    role: "フロントエンドエンジニア",
-    dept: "開発部",
-    floor: "技術センター 1F",
-    seat: "C-07",
-    year: "2020",
-    skills: ["Vue.js", "TypeScript", "CSS", "Figma"],
-    pr: "使いやすいUI作りに情熱を燃やしています。",
-    status: "在席",
-  },
-  {
-    id: 13,
-    name: "吉田 直樹",
-    role: "バックエンドエンジニア",
-    dept: "開発部",
-    floor: "技術センター 2F",
-    seat: "C-14",
-    year: "2018",
-    skills: ["Java", "Spring Boot", "SQL"],
-    pr: "保守しやすく安定したシステムづくりを心がけています。",
-    status: "在席",
-  },
-  {
-    id: 14,
-    name: "山口 葵",
-    role: "クラウドエンジニア",
-    dept: "開発部",
-    floor: "技術センター 1F",
-    seat: "C-16",
-    year: "2021",
-    skills: ["AWS", "Linux", "Docker"],
-    pr: "クラウド環境の構築と自動化が得意です。",
-    status: "外出中",
-  },
-  {
-    id: 15,
-    name: "斎藤 拓海",
-    role: "営業担当",
-    dept: "営業部",
-    floor: "本社 4F",
-    seat: "B-15",
-    year: "2022",
-    skills: ["営業", "Excel", "Salesforce"],
-    pr: "相手の立場に立った提案を大切にしています。",
-    status: "在席",
-  },
-  {
-    id: 16,
-    name: "松井 玲奈",
-    role: "採用担当",
-    dept: "人事部",
-    floor: "本社 5F",
-    seat: "D-03",
-    year: "2019",
-    skills: ["採用", "労務", "Excel"],
-    pr: "一人ひとりが力を発揮できる環境づくりを目指しています。",
-    status: "在席",
-  },
-  {
-    id: 17,
-    name: "池田 翔",
-    role: "ネットワークエンジニア",
-    dept: "開発部",
-    floor: "技術センター 2F",
-    seat: "C-19",
-    year: "2016",
-    skills: ["Linux", "ネットワーク", "AWS"],
-    pr: "ネットワークの設計とトラブル対応を担当しています。",
-    status: "離席中",
-  },
-  {
-    id: 18,
-    name: "阿部 美月",
-    role: "Webデザイナー",
-    dept: "マーケティング部",
-    floor: "本社 3F",
-    seat: "A-21",
-    year: "2023",
-    skills: ["Figma", "CSS", "Adobe XD"],
-    pr: "伝わりやすく心地よいデザインを追求しています。",
-    status: "在席",
-  },
-  {
-    id: 19,
-    name: "森 大輔",
-    role: "データアナリスト",
-    dept: "経営企画室",
-    floor: "本社 5F",
-    seat: "D-11",
-    year: "2017",
-    skills: ["SQL", "Python", "Excel"],
-    pr: "データを整理し、意思決定に役立つ形で届けます。",
-    status: "在席",
-  },
-  {
-    id: 20,
-    name: "石川 千尋",
-    role: "総務担当",
-    dept: "総務部",
-    floor: "本社 5F",
-    seat: "D-13",
-    year: "2020",
-    skills: ["施設管理", "Excel", "法務"],
-    pr: "社員が働きやすい職場環境を整えています。",
-    status: "外出中",
-  },
-  {
-    id: 21,
-    name: "前田 悠人",
-    role: "QAエンジニア",
-    dept: "開発部",
-    floor: "技術センター 2F",
-    seat: "C-22",
-    year: "2022",
-    skills: ["テスト", "SQL", "Python"],
-    pr: "品質を高めるためのテスト設計に取り組んでいます。",
-    status: "在席",
-  },
-  {
-    id: 22,
-    name: "藤田 莉子",
-    role: "マーケティング担当",
-    dept: "マーケティング部",
-    floor: "本社 4F",
-    seat: "B-19",
-    year: "2021",
-    skills: ["SEO", "Analytics", "Google Ads"],
-    pr: "ユーザーの声をもとに情報発信を改善しています。",
-    status: "在席",
-  },
-  {
-    id: 23,
-    name: "岡本 健太",
-    role: "社内SE",
-    dept: "開発部",
-    floor: "本社 3F",
-    seat: "A-24",
-    year: "2015",
-    skills: ["Windows", "Linux", "ネットワーク"],
-    pr: "社内システムの安定運用と問い合わせ対応をしています。",
-    status: "離席中",
-  },
-  {
-    id: 24,
-    name: "長谷川 愛",
-    role: "経理担当",
-    dept: "経営企画室",
-    floor: "本社 5F",
-    seat: "D-16",
-    year: "2018",
-    skills: ["Excel", "財務分析", "SQL"],
-    pr: "数字を正確に管理し、事業運営を支えています。",
-    status: "在席",
-  },
-  {
-    id: 25,
-    name: "後藤 陸",
-    role: "アプリエンジニア",
-    dept: "開発部",
-    floor: "技術センター 1F",
-    seat: "C-25",
-    year: "2023",
-    skills: ["TypeScript", "React", "Node.js"],
-    pr: "日々学びながら、便利な機能の開発に挑戦しています。",
-    status: "在席",
-  },
-  {
-    id: 26,
-    name: "近藤 由佳",
-    role: "営業アシスタント",
-    dept: "営業部",
-    floor: "本社 4F",
-    seat: "B-22",
-    year: "2020",
-    skills: ["Excel", "Salesforce", "資料作成"],
-    pr: "チームがスムーズに動けるよう先回りしてサポートします。",
-    status: "外出中",
-  },
-  {
-    id: 27,
-    name: "石井 颯太",
-    role: "セキュリティエンジニア",
-    dept: "開発部",
-    floor: "技術センター 2F",
-    seat: "C-28",
-    year: "2019",
-    skills: ["Linux", "AWS", "セキュリティ"],
-    pr: "安全にサービスを利用できる環境づくりを担当しています。",
-    status: "在席",
-  },
-  {
-    id: 28,
-    name: "清水 ひかり",
-    role: "広報担当",
-    dept: "マーケティング部",
-    floor: "本社 3F",
-    seat: "A-27",
-    year: "2024",
-    skills: ["SNS運用", "SEO", "Analytics"],
-    pr: "社内外に会社の魅力をわかりやすく発信しています。",
-    status: "在席",
-  },
-  {
-    id: 29,
-    name: "福田 誠",
-    role: "プロジェクトリーダー",
-    dept: "開発部",
-    floor: "本社 3F",
-    seat: "A-30",
-    year: "2012",
-    skills: ["Java", "AWS", "PMP"],
-    pr: "チームで相談しながら着実にプロジェクトを進めます。",
-    status: "在席",
-  },
-  {
-    id: 30,
-    name: "村上 奈々",
-    role: "人事企画担当",
-    dept: "人事部",
-    floor: "本社 5F",
-    seat: "D-19",
-    year: "2022",
-    skills: ["採用", "Excel", "労務"],
-    pr: "社員の成長につながる制度づくりに取り組んでいます。",
-    status: "在席",
-  },
-];
+const rawEmployees = [
+  [1,"山田 太郎","シニアエンジニア","開発部","本社 3F","A-14","2017",["Java","AWS","Docker","SQL"],"山岳部所属。休日は登山でリフレッシュ。大規模システムの設計が得意です。","在席"],
+  [2,"佐藤 花子","プロジェクトマネージャー","営業部","本社 4F","B-07","2015",["PMP","Python","SQL","Excel"],"料理とランニングが趣味。チームのまとめ役として日々奮闘中！","外出中"],
+  [3,"鈴木 一郎","インフラエンジニア","開発部","技術センター 1F","C-03","2019",["AWS","Docker","Linux","Terraform"],"インフラの安定稼働を守るのが使命です。","在席"],
+  [4,"田中 めぐみ","UIデザイナー","マーケティング部","本社 3F","A-09","2020",["Figma","React","CSS","Adobe XD"],"音楽とデザインが好き。使いやすいUI設計を追求しています。","在席"],
+  [5,"伊藤 健","営業リーダー","営業部","本社 4F","B-12","2014",["営業","Excel","Salesforce"],"お客様との信頼構築を大切にしています。","在席"],
+  [6,"小林 さくら","人事担当","人事部","本社 5F","D-01","2018",["採用","労務","Excel"],"社員のキャリア支援に力を入れています。","離席中"],
+  [7,"中村 浩二","Webエンジニア","開発部","技術センター 2F","C-11","2021",["React","Node.js","TypeScript"],"フロントエンドからバックエンドまで幅広く対応します。","在席"],
+  [8,"高橋 美咲","経営企画担当","経営企画室","本社 5F","D-05","2016",["Excel","SQL","財務分析"],"データから経営の意思決定をサポートします。","外出中"],
+  [9,"渡辺 剛","シニアエンジニア","開発部","本社 3F","A-18","2013",["Java","Spring Boot","Oracle"],"技術力でビジネスの課題を解決するのが好きです。","在席"],
+  [10,"松本 えり","マーケター","マーケティング部","本社 4F","B-04","2022",["SEO","Google Ads","Analytics"],"データを活用したマーケティングに取り組んでいます。","在席"],
+  [11,"加藤 龍一","総務リーダー","総務部","本社 5F","D-08","2010",["施設管理","法務","Excel"],"縁の下の力持ちとして会社を支えます。","在席"],
+  [12,"井上 さやか","フロントエンドエンジニア","開発部","技術センター 1F","C-07","2020",["Vue.js","TypeScript","CSS","Figma"],"使いやすいUI作りに情熱を燃やしています。","在席"],
+  [13,"吉田 直樹","バックエンドエンジニア","開発部","技術センター 2F","C-14","2018",["Java","Spring Boot","SQL"],"保守しやすく安定したシステムづくりを心がけています。","在席"],
+  [14,"山口 葵","クラウドエンジニア","開発部","技術センター 1F","C-16","2021",["AWS","Linux","Docker"],"クラウド環境の構築と自動化が得意です。","外出中"],
+  [15,"斎藤 拓海","営業担当","営業部","本社 4F","B-15","2022",["営業","Excel","Salesforce"],"相手の立場に立った提案を大切にしています。","在席"],
+  [16,"松井 玲奈","採用担当","人事部","本社 5F","D-03","2019",["採用","労務","Excel"],"一人ひとりが力を発揮できる環境づくりを目指しています。","在席"],
+  [17,"池田 翔","ネットワークエンジニア","開発部","技術センター 2F","C-19","2016",["Linux","ネットワーク","AWS"],"ネットワークの設計とトラブル対応を担当しています。","離席中"],
+  [18,"阿部 美月","Webデザイナー","マーケティング部","本社 3F","A-21","2023",["Figma","CSS","Adobe XD"],"伝わりやすく心地よいデザインを追求しています。","在席"],
+  [19,"森 大輔","データアナリスト","経営企画室","本社 5F","D-11","2017",["SQL","Python","Excel"],"データを整理し、意思決定に役立つ形で届けます。","在席"],
+  [20,"石川 千尋","総務担当","総務部","本社 5F","D-13","2020",["施設管理","Excel","法務"],"社員が働きやすい職場環境を整えています。","外出中"],
+  [21,"前田 悠人","QAエンジニア","開発部","技術センター 2F","C-22","2022",["テスト","SQL","Python"],"品質を高めるためのテスト設計に取り組んでいます。","在席"],
+  [22,"藤田 莉子","マーケティング担当","マーケティング部","本社 4F","B-19","2021",["SEO","Analytics","Google Ads"],"ユーザーの声をもとに情報発信を改善しています。","在席"],
+  [23,"岡本 健太","社内SE","開発部","本社 3F","A-24","2015",["Windows","Linux","ネットワーク"],"社内システムの安定運用と問い合わせ対応をしています。","離席中"],
+  [24,"長谷川 愛","経理担当","経営企画室","本社 5F","D-16","2018",["Excel","財務分析","SQL"],"数字を正確に管理し、事業運営を支えています。","在席"],
+  [25,"後藤 陸","アプリエンジニア","開発部","技術センター 1F","C-25","2023",["TypeScript","React","Node.js"],"日々学びながら、便利な機能の開発に挑戦しています。","在席"],
+  [26,"近藤 由佳","営業アシスタント","営業部","本社 4F","B-22","2020",["Excel","Salesforce","資料作成"],"チームがスムーズに動けるよう先回りしてサポートします。","外出中"],
+  [27,"石井 颯太","セキュリティエンジニア","開発部","技術センター 2F","C-28","2019",["Linux","AWS","セキュリティ"],"安全にサービスを利用できる環境づくりを担当しています。","在席"],
+  [28,"清水 ひかり","広報担当","マーケティング部","本社 3F","A-27","2024",["SNS運用","SEO","Analytics"],"社内外に会社の魅力をわかりやすく発信しています。","在席"],
+  [29,"福田 誠","プロジェクトリーダー","開発部","本社 3F","A-30","2012",["Java","AWS","PMP"],"チームで相談しながら着実にプロジェクトを進めます。","在席"],
+  [30,"村上 奈々","人事企画担当","人事部","本社 5F","D-19","2022",["採用","Excel","労務"],"社員の成長につながる制度づくりに取り組んでいます。","在席"],
+] as const;
+
+const employees: Employee[] = rawEmployees.map((e) => ({
+  id: e[0],
+  name: e[1],
+  role: e[2],
+  dept: e[3],
+  floor: e[4],
+  seat: e[5],
+  year: e[6],
+  skills: [...e[7]],
+  pr: e[8],
+  status: e[9],
+}));
 
 const departments = [
   "すべての部署",
@@ -389,14 +72,7 @@ const departments = [
   "経営企画室",
 ];
 
-const colors = [
-  "#2A5FA0",
-  "#C24E1A",
-  "#1B6B45",
-  "#7B4CA0",
-  "#1E7DA0",
-  "#8A3A3A",
-];
+const colors = ["#2A5FA0", "#C24E1A", "#1B6B45", "#7B4CA0", "#1E7DA0", "#8A3A3A"];
 
 const departmentColors: Record<string, string> = {
   開発部: "#2A5FA0",
@@ -416,29 +92,51 @@ function initials(name: string) {
   return name.replace(/\s/g, "").slice(0, 2);
 }
 
+function statusColor(status: Employee["status"]) {
+  if (status === "在席") return "bg-[#34C06B]";
+  if (status === "外出中") return "bg-[#E07040]";
+  return "bg-[#C8C4BC]";
+}
+
+function StatusDot({ status }: { status: Employee["status"] }) {
+  return <span className={`inline-block h-2 w-2 shrink-0 rounded-full ${statusColor(status)}`} />;
+}
+
+const navItems = [
+  { id: "search", label: "社員検索", icon: "👥" },
+  { id: "floor", label: "フロアマップ", icon: "🗺️" },
+  { id: "thanks", label: "サンクス", icon: "💌" },
+  { id: "profile", label: "マイページ", icon: "👤" },
+  { id: "requests", label: "申請", icon: "📋" },
+  { id: "admin", label: "管理", icon: "⚙️" },
+];
+
 export default function Home() {
   const [keyword, setKeyword] = useState("");
   const [department, setDepartment] = useState("すべての部署");
   const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
   const [view, setView] = useState<"grid" | "list">("grid");
   const [activeTab, setActiveTab] = useState("全社員");
-  const [selectedEmployee, setSelectedEmployee] =
-    useState<Employee | null>(null);
+  const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
+  const [selectedSeatEmployee, setSelectedSeatEmployee] = useState<Employee | null>(null);
   const [page, setPage] = useState("search");
   const [mobileMenu, setMobileMenu] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const [floorSite, setFloorSite] = useState("本社");
+  const [floorLevel, setFloorLevel] = useState("3F");
+
   const ITEMS_PER_PAGE = 10;
 
   const skillOptions = [
-    "Java",
-    "Python",
-    "React",
-    "AWS",
-    "PMP",
-    "応用情報",
-    "SQL",
-    "Docker",
+    "Java", "Python", "React", "AWS", "PMP", "応用情報", "SQL", "Docker",
   ];
+
+  const floorName = `${floorSite} ${floorLevel}`;
+
+  const floorEmployees = useMemo(
+    () => employees.filter((employee) => employee.floor === floorName),
+    [floorName]
+  );
 
   const filteredEmployees = useMemo(() => {
     const query = keyword.trim().toLowerCase();
@@ -451,15 +149,12 @@ export default function Home() {
           employee.role,
           employee.dept,
           employee.floor,
+          employee.seat,
           ...employee.skills,
-        ]
-          .join(" ")
-          .toLowerCase()
-          .includes(query);
+        ].join(" ").toLowerCase().includes(query);
 
       const matchesDepartment =
-        department === "すべての部署" ||
-        employee.dept === department;
+        department === "すべての部署" || employee.dept === department;
 
       const matchesSkills =
         selectedSkills.length === 0 ||
@@ -468,30 +163,24 @@ export default function Home() {
       const matchesTab =
         activeTab === "全社員" ||
         (activeTab === "本社" && employee.floor.startsWith("本社")) ||
-        (activeTab === "技術センター" &&
-          employee.floor.startsWith("技術センター")) ||
+        (activeTab === "技術センター" && employee.floor.startsWith("技術センター")) ||
         (activeTab === "他拠点" &&
           !employee.floor.startsWith("本社") &&
           !employee.floor.startsWith("技術センター"));
 
-      return (
-        matchesKeyword &&
-        matchesDepartment &&
-        matchesSkills &&
-        matchesTab
-      );
+      return matchesKeyword && matchesDepartment && matchesSkills && matchesTab;
     });
   }, [keyword, department, selectedSkills, activeTab]);
 
-  // 検索条件やタブが変わったら1ページ目に戻す
   useEffect(() => {
     setCurrentPage(1);
   }, [keyword, department, selectedSkills, activeTab]);
 
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredEmployees.length / ITEMS_PER_PAGE)
-  );
+  useEffect(() => {
+    setSelectedSeatEmployee(null);
+  }, [floorSite, floorLevel]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredEmployees.length / ITEMS_PER_PAGE));
 
   const paginatedEmployees = filteredEmployees.slice(
     (currentPage - 1) * ITEMS_PER_PAGE,
@@ -519,21 +208,49 @@ export default function Home() {
     setActiveTab("全社員");
   }
 
-  const navItems = [
-    { id: "search", label: "社員検索", icon: "" },
-    { id: "floor", label: "フロアマップ", icon: "" },
-    { id: "thanks", label: "サンクス", icon: "" },
-    { id: "profile", label: "マイページ", icon: "" },
-    { id: "requests", label: "申請", icon: "" },
-    { id: "admin", label: "管理", icon: "" },
-  ];
+  function openPage(pageId: string) {
+    setPage(pageId);
+    setMobileMenu(false);
+    setSelectedEmployee(null);
+  }
+
+  function renderSeat(employee: Employee) {
+    const isSelected = selectedSeatEmployee?.id === employee.id;
+
+    return (
+      <button
+        key={employee.id}
+        onClick={() => setSelectedSeatEmployee(employee)}
+        aria-label={`${employee.name}、座席 ${employee.seat}、${employee.status}`}
+        className={`relative min-w-0 rounded-md border bg-white p-2 text-left transition hover:-translate-y-0.5 hover:border-[#1E52A0] hover:shadow-md ${
+          isSelected
+            ? "border-[#1E52A0] ring-2 ring-[#1E52A0]/20"
+            : "border-[#D4CFC5]"
+        }`}
+      >
+        <StatusDot status={employee.status} />
+        <span
+          className="flex h-7 w-7 items-center justify-center rounded-full text-[10px] font-bold text-white"
+          style={{ backgroundColor: avatarColor(employee.name) }}
+        >
+          {initials(employee.name)}
+        </span>
+        <span className="mt-1 block truncate text-[10px] font-bold">
+          {employee.name}
+        </span>
+        <span className="block truncate text-[9px] text-[#96908A]">
+          {employee.seat}
+        </span>
+      </button>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#F4F1EC] text-[#1A1612]">
       {/* ヘッダー */}
-      <header className="sticky top-0 z-30 flex h-[54px] items-center gap-4 border-b border-white/[0.06] bg-[#16120E] px-5 text-white">
+      <header className="sticky top-0 z-30 flex h-[54px] items-center gap-4 border-b border-white/[0.06] bg-[#16120E] px-4 text-white sm:px-5">
         <button
-          className="shrink-0 p-1 text-xl text-white/70 md:hidden"
+          className="shrink-0 p-1 text-xl text-white/70 lg:hidden"
           onClick={() => setMobileMenu(!mobileMenu)}
           aria-label="メニューを開く"
         >
@@ -541,13 +258,13 @@ export default function Home() {
         </button>
 
         <button
-          onClick={() => setPage("search")}
+          onClick={() => openPage("search")}
           className="shrink-0 font-serif text-[19px] tracking-wide text-[#F0EDE8]"
         >
           Frontier<span className="text-[#6FA8F0]">.</span>
         </button>
 
-        <div className="relative w-full max-w-[420px] flex-1">
+        <div className="relative hidden w-full max-w-[420px] flex-1 sm:block">
           <span className="pointer-events-none absolute left-[10px] top-1/2 -translate-y-1/2 text-sm opacity-50">
             🔍
           </span>
@@ -562,60 +279,78 @@ export default function Home() {
           />
         </div>
 
-        <nav className="ml-2 hidden items-center gap-0.5 lg:flex">
+        <nav className="ml-auto hidden items-center gap-0.5 xl:flex">
           {navItems.map((item) => (
             <button
               key={item.id}
-              onClick={() => setPage(item.id)}
-              className={`flex items-center gap-[5px] whitespace-nowrap rounded-md px-3 py-1.5 text-[12.5px] transition ${
+              onClick={() => openPage(item.id)}
+              className={`flex items-center gap-[5px] whitespace-nowrap rounded-md px-3 py-2 text-[12.5px] transition ${
                 page === item.id
-                  ? "bg-[#6FA8F0]/[0.22] text-[#F0EDE8]"
-                  : "text-white/55 hover:bg-white/[0.07] hover:text-[#F0EDE8]"
+                  ? "bg-[#6FA8F0]/[0.22] text-white"
+                  : "text-white/55 hover:bg-white/[0.07] hover:text-white"
               }`}
             >
-              <span className="text-sm">{item.icon}</span> {item.label}
+              <span>{item.icon}</span>
+              {item.label}
             </button>
           ))}
         </nav>
 
-        <div className="ml-auto flex shrink-0 items-center gap-2">
+        <div className="ml-auto flex shrink-0 items-center gap-2 xl:ml-0">
           <button
-            onClick={() => setPage("profile")}
+            onClick={() => openPage("profile")}
             aria-label="通知"
-            className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/[0.13] text-[15px] text-white/60 transition hover:bg-white/10 hover:text-white"
+            className="relative flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.13] text-white/70 hover:bg-white/10"
           >
             ♧
             <span className="absolute right-[5px] top-[5px] h-[7px] w-[7px] rounded-full border-2 border-[#16120E] bg-[#E86C3A]" />
           </button>
-
           <button
-            onClick={() => setPage("profile")}
+            onClick={() => openPage("profile")}
             aria-label="マイページ"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#6FA8F0] to-[#3A6DB0] text-[11px] font-bold text-white"
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#6FA8F0] to-[#3A6DB0] text-[11px] font-bold text-white"
           >
             鈴
           </button>
         </div>
       </header>
 
-      {/* モバイルメニュー */}
+      {/* モバイル・タブレットメニュー */}
       {mobileMenu && (
-        <div className="fixed inset-0 z-40 bg-black/40 md:hidden">
-          <nav className="h-full w-72 bg-[#16120E] p-5 text-white">
+        <div
+          className="fixed inset-0 z-40 bg-black/40 xl:hidden"
+          onClick={() => setMobileMenu(false)}
+        >
+          <nav
+            className="h-full w-72 bg-[#16120E] p-5 text-white"
+            onClick={(event) => event.stopPropagation()}
+          >
             <div className="mb-6 flex items-center justify-between">
               <span className="font-serif text-xl">
                 Frontier<span className="text-[#6FA8F0]">.</span>
               </span>
               <button onClick={() => setMobileMenu(false)}>✕</button>
             </div>
+
+            <div className="mb-5">
+              <input
+                value={keyword}
+                onChange={(event) => {
+                  setKeyword(event.target.value);
+                  setPage("search");
+                }}
+                placeholder="社員名・スキルで検索..."
+                className="w-full rounded-md border border-white/20 bg-white/10 px-3 py-2 text-sm text-white placeholder:text-white/50"
+              />
+            </div>
+
             {navItems.map((item) => (
               <button
                 key={item.id}
-                onClick={() => {
-                  setPage(item.id);
-                  setMobileMenu(false);
-                }}
-                className="mb-2 block w-full rounded-md p-3 text-left text-sm hover:bg-white/10"
+                onClick={() => openPage(item.id)}
+                className={`mb-2 block w-full rounded-md p-3 text-left text-sm ${
+                  page === item.id ? "bg-[#6FA8F0]/20" : "hover:bg-white/10"
+                }`}
               >
                 {item.icon}　{item.label}
               </button>
@@ -624,10 +359,10 @@ export default function Home() {
         </div>
       )}
 
-      <div className="flex min-h-[calc(100vh-58px)]">
-        {/* 左サイドバー */}
+      <div className="flex min-h-[calc(100vh-54px)]">
+        {/* 社員検索サイドバー */}
         {page === "search" && (
-          <aside className="sticky top-[58px] hidden h-[calc(100vh-58px)] w-[250px] shrink-0 flex-col gap-5 overflow-y-auto border-r border-black/10 bg-white p-5 lg:flex">
+          <aside className="sticky top-[54px] hidden h-[calc(100vh-54px)] w-[250px] shrink-0 flex-col gap-5 overflow-y-auto border-r border-black/10 bg-white p-5 lg:flex">
             <p className="text-[10px] font-bold tracking-[0.15em] text-[#96908A]">
               絞り込み検索
             </p>
@@ -654,7 +389,7 @@ export default function Home() {
                 className="w-full rounded-md border border-black/20 bg-[#F4F1EC] px-3 py-2 text-sm outline-none focus:border-[#1E52A0]"
               >
                 {departments.map((dept) => (
-                  <option key={dept}>{dept}</option>
+                  <option key={dept} value={dept}>{dept}</option>
                 ))}
               </select>
             </div>
@@ -685,6 +420,7 @@ export default function Home() {
                 フロア
               </label>
               <select
+                defaultValue="すべてのフロア"
                 onChange={(event) => {
                   const value = event.target.value;
                   setKeyword(value === "すべてのフロア" ? "" : value);
@@ -702,7 +438,7 @@ export default function Home() {
 
             <button
               onClick={() => setPage("search")}
-              className="rounded-md bg-[#1E52A0] py-2.5 text-sm text-white transition hover:bg-[#153D7A]"
+              className="rounded-md bg-[#1E52A0] py-2.5 text-sm text-white hover:bg-[#153D7A]"
             >
               検索する
             </button>
@@ -715,11 +451,10 @@ export default function Home() {
           </aside>
         )}
 
-        {/* メインコンテンツ */}
+        {/* メイン画面 */}
         <main className="min-w-0 flex-1 p-4 sm:p-6">
           {page === "search" ? (
             <>
-              {/* 統計カード */}
               <section className="mb-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
                 {[
                   { number: "812", label: "総社員数", note: "↑ 先月比 +5名" },
@@ -731,22 +466,17 @@ export default function Home() {
                     key={stat.label}
                     className="rounded-xl border border-black/[0.08] bg-white p-4 shadow-sm"
                   >
-                    <p className="font-mono text-2xl font-medium">
-                      {stat.number}
-                    </p>
+                    <p className="font-mono text-2xl font-medium">{stat.number}</p>
                     <p className="mt-1 text-[11px] tracking-wide text-[#96908A]">
                       {stat.label}
                     </p>
                     {stat.note && (
-                      <p className="mt-1 text-[11px] text-[#176640]">
-                        {stat.note}
-                      </p>
+                      <p className="mt-1 text-[11px] text-[#176640]">{stat.note}</p>
                     )}
                   </div>
                 ))}
               </section>
 
-              {/* 拠点タブ */}
               <div className="mb-5 flex gap-5 overflow-x-auto border-b border-black/10">
                 {["全社員", "技術センター", "本社", "他拠点"].map((tab) => (
                   <button
@@ -758,13 +488,11 @@ export default function Home() {
                         : "border-transparent text-[#96908A] hover:text-[#1A1612]"
                     }`}
                   >
-                    {tab === "全社員" ? "👥" : tab === "本社" ? "🏢" : "🌐"}{" "}
-                    {tab}
+                    {tab === "全社員" ? "👥" : tab === "本社" ? "🏢" : "🌐"} {tab}
                   </button>
                 ))}
               </div>
 
-              {/* 一覧ヘッダー */}
               <section className="mb-4 flex flex-wrap items-end justify-between gap-3">
                 <div>
                   <h1 className="font-serif text-2xl">社員一覧</h1>
@@ -780,30 +508,25 @@ export default function Home() {
                 <div className="flex overflow-hidden rounded-md border border-black/20">
                   <button
                     onClick={() => setView("grid")}
-                    className={`px-3 py-1.5 ${
-                      view === "grid"
-                        ? "bg-[#1E52A0] text-white"
-                        : "bg-white text-[#96908A]"
-                    }`}
                     aria-label="カード表示"
+                    className={`px-3 py-1.5 ${
+                      view === "grid" ? "bg-[#1E52A0] text-white" : "bg-white text-[#96908A]"
+                    }`}
                   >
                     ⊞
                   </button>
                   <button
                     onClick={() => setView("list")}
-                    className={`px-3 py-1.5 ${
-                      view === "list"
-                        ? "bg-[#1E52A0] text-white"
-                        : "bg-white text-[#96908A]"
-                    }`}
                     aria-label="リスト表示"
+                    className={`px-3 py-1.5 ${
+                      view === "list" ? "bg-[#1E52A0] text-white" : "bg-white text-[#96908A]"
+                    }`}
                   >
                     ≡
                   </button>
                 </div>
               </section>
 
-              {/* 社員カード・リスト */}
               <section
                 className={
                   view === "grid"
@@ -817,20 +540,16 @@ export default function Home() {
                     onClick={() => setSelectedEmployee(employee)}
                     className={`relative overflow-hidden rounded-xl border border-black/[0.08] bg-white text-left shadow-sm transition hover:-translate-y-0.5 hover:border-black/20 hover:shadow-md ${
                       view === "grid"
-                        ? "flex flex-col items-center gap-1.5 px-2 py-2.5 text-center"
-                        : "flex items-center gap-3 p-2.5"
+                        ? "flex flex-col items-center gap-1.5 px-2 py-3 text-center"
+                        : "flex items-center gap-3 p-3"
                     }`}
                   >
                     <span
                       className="absolute left-0 top-0 h-[3px] w-full"
-                      style={{
-                        backgroundColor:
-                          departmentColors[employee.dept] ?? "#96908A",
-                      }}
+                      style={{ backgroundColor: departmentColors[employee.dept] ?? "#96908A" }}
                     />
-
                     <span
-                      className={`flex shrink-0 items-center justify-center rounded-full text-lg font-bold text-white ${
+                      className={`flex shrink-0 items-center justify-center rounded-full font-bold text-white ${
                         view === "grid" ? "h-9 w-9 text-sm" : "h-10 w-10 text-base"
                       }`}
                       style={{ backgroundColor: avatarColor(employee.name) }}
@@ -856,28 +575,12 @@ export default function Home() {
                       </span>
                     </span>
 
-                    <span
-                      className={`flex items-center gap-1 text-[10px] text-[#96908A] ${
-                        view === "list" ? "shrink-0" : ""
-                      }`}
-                    >
-                      <span
-                        className={`h-1.5 w-1.5 rounded-full ${
-                          employee.status === "在席"
-                            ? "bg-[#34C06B]"
-                            : employee.status === "外出中"
-                              ? "bg-[#E07040]"
-                              : "bg-[#C8C4BC]"
-                        }`}
-                      />
+                    <span className={`flex items-center gap-1 text-[10px] text-[#96908A] ${view === "list" ? "shrink-0" : ""}`}>
+                      <StatusDot status={employee.status} />
                       {employee.status} · {employee.floor}
                     </span>
 
-                    <span
-                      className={`flex flex-wrap gap-1 ${
-                        view === "grid" ? "justify-center" : "hidden sm:flex"
-                      }`}
-                    >
+                    <span className={`flex flex-wrap gap-1 ${view === "grid" ? "justify-center" : "hidden sm:flex"}`}>
                       {employee.skills.slice(0, 3).map((skill) => (
                         <span
                           key={skill}
@@ -894,27 +597,24 @@ export default function Home() {
               {filteredEmployees.length === 0 && (
                 <div className="rounded-xl border border-dashed border-black/20 bg-white/50 py-16 text-center text-sm text-[#96908A]">
                   条件に一致する社員が見つかりませんでした。
-                  <button
-                    onClick={resetFilters}
-                    className="ml-2 text-[#1E52A0] underline"
-                  >
+                  <button onClick={resetFilters} className="ml-2 text-[#1E52A0] underline">
                     条件をリセット
                   </button>
                 </div>
               )}
 
-              {/* ページ切り替え：既存のデザインに合わせた最小限の追加 */}
               {filteredEmployees.length > 0 && (
                 <div className="mt-5 flex flex-col items-center gap-3 pb-4">
                   <p className="text-xs text-[#96908A]">
                     {(currentPage - 1) * ITEMS_PER_PAGE + 1}〜
-                    {Math.min(currentPage * ITEMS_PER_PAGE, filteredEmployees.length)}件 / 全{filteredEmployees.length}件
+                    {Math.min(currentPage * ITEMS_PER_PAGE, filteredEmployees.length)}
+                    件 / 全{filteredEmployees.length}件
                   </p>
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex flex-wrap items-center justify-center gap-1.5">
                     <button
                       onClick={() => changePage(currentPage - 1)}
                       disabled={currentPage === 1}
-                      className="rounded-md border border-black/20 bg-white px-3 py-2 text-xs text-[#54504A] transition hover:border-[#1E52A0] disabled:cursor-not-allowed disabled:opacity-30"
+                      className="rounded-md border border-black/20 bg-white px-3 py-2 text-xs disabled:opacity-30"
                     >
                       ← 前へ
                     </button>
@@ -923,7 +623,7 @@ export default function Home() {
                         key={pageNumber}
                         onClick={() => changePage(pageNumber)}
                         aria-current={currentPage === pageNumber ? "page" : undefined}
-                        className={`h-9 min-w-9 rounded-md border px-3 text-sm transition ${
+                        className={`h-9 min-w-9 rounded-md border px-3 text-sm ${
                           currentPage === pageNumber
                             ? "border-[#1E52A0] bg-[#1E52A0] text-white"
                             : "border-black/20 bg-white text-[#54504A] hover:border-[#1E52A0]"
@@ -935,7 +635,7 @@ export default function Home() {
                     <button
                       onClick={() => changePage(currentPage + 1)}
                       disabled={currentPage === totalPages}
-                      className="rounded-md border border-black/20 bg-white px-3 py-2 text-xs text-[#54504A] transition hover:border-[#1E52A0] disabled:cursor-not-allowed disabled:opacity-30"
+                      className="rounded-md border border-black/20 bg-white px-3 py-2 text-xs disabled:opacity-30"
                     >
                       次へ →
                     </button>
@@ -943,7 +643,209 @@ export default function Home() {
                 </div>
               )}
             </>
+          ) : page === "floor" ? (
+            /* ================= フロアマップ ================= */
+            <section className="space-y-5">
+              <div>
+                <h1 className="font-serif text-2xl">フロアマップ</h1>
+                <p className="mt-2 text-sm text-[#96908A]">
+                  座席をクリックすると詳細を確認できます
+                </p>
+              </div>
+
+              {/* 拠点・フロア選択 */}
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex gap-2">
+                  <select
+                    value={floorSite}
+                    onChange={(event) => {
+                      setFloorSite(event.target.value);
+                      setFloorLevel(event.target.value === "本社" ? "3F" : "1F");
+                    }}
+                    className="rounded-md border border-black/20 bg-white px-4 py-2.5 text-sm"
+                  >
+                    <option value="本社">📍 本社</option>
+                    <option value="技術センター">📍 技術センター</option>
+                  </select>
+
+                  <select
+                    value={floorLevel}
+                    onChange={(event) => setFloorLevel(event.target.value)}
+                    className="rounded-md border border-black/20 bg-white px-4 py-2.5 text-sm"
+                  >
+                    {(floorSite === "本社" ? ["3F", "4F", "5F"] : ["1F", "2F"]).map((floor) => (
+                      <option key={floor} value={floor}>
+                        {floor} — {floorSite === "本社" ? "オフィス" : "技術フロア"}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="flex flex-wrap gap-3 text-xs text-[#96908A]">
+                  <span className="flex items-center gap-1"><StatusDot status="在席" />在席</span>
+                  <span className="flex items-center gap-1"><StatusDot status="外出中" />外出中</span>
+                  <span className="flex items-center gap-1"><StatusDot status="離席中" />離席中</span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_290px]">
+                {/* 座席マップ */}
+                <div className="overflow-hidden rounded-xl border border-black/10 bg-white shadow-sm">
+                  <div className="border-b border-black/10 px-5 py-4">
+                    <h2 className="font-serif text-lg">
+                      {floorName} — {floorSite === "本社" ? "開発部・オフィスエリア" : "技術エリア"}
+                    </h2>
+                    <p className="mt-1 text-xs text-[#96908A]">
+                      登録社員：{floorEmployees.length}名
+                    </p>
+                  </div>
+
+                  <div className="overflow-x-auto p-4 sm:p-6">
+                    <div className="min-w-[540px] rounded-xl border-2 border-[#D4CFC5] bg-[#F4F1EC] p-3 sm:p-4">
+                      {/* 上側エリア */}
+                      <div className="mb-4 grid grid-cols-[90px_minmax(0,1fr)_90px] gap-2 sm:grid-cols-[120px_minmax(0,1fr)_120px] sm:gap-3">
+                        <div className="flex min-h-32 flex-col items-center justify-center rounded-md border border-[#D4CFC5] bg-white p-2 text-center">
+                          <span className="text-xs font-semibold">会議室 A</span>
+                          <span className="mt-1 text-[10px] text-[#96908A]">8名</span>
+                        </div>
+
+                        <div className="rounded-md border border-[#D4CFC5] bg-white/50 p-2 sm:p-3">
+                          <p className="mb-3 text-[10px] font-bold tracking-widest text-[#96908A]">
+                            開発チーム A
+                          </p>
+                          <div className="grid grid-cols-3 gap-2">
+                            {floorEmployees.slice(0, Math.ceil(floorEmployees.length / 2)).map(renderSeat)}
+                          </div>
+                        </div>
+
+                        <div className="flex min-h-32 flex-col items-center justify-center rounded-md border border-[#D4CFC5] bg-white p-2 text-center">
+                          <span className="text-xs font-semibold">大会議室</span>
+                          <span className="mt-1 text-[10px] text-[#96908A]">共用スペース</span>
+                        </div>
+                      </div>
+
+                      {/* 通路 */}
+                      <div className="mb-4 flex h-10 items-center justify-center border-y border-[#D4CFC5] bg-[#EAE7E0] text-xs tracking-[0.5em] text-[#96908A]">
+                        通　路
+                      </div>
+
+                      {/* 下側エリア */}
+                      <div className="grid grid-cols-[90px_minmax(0,1fr)_90px] gap-2 sm:grid-cols-[120px_minmax(0,1fr)_120px] sm:gap-3">
+                        <div className="flex min-h-32 flex-col items-center justify-center rounded-md border border-[#D4CFC5] bg-white p-2 text-center">
+                          <span className="text-xs font-semibold">会議室 B</span>
+                          <span className="mt-1 text-[10px] text-[#96908A]">4名</span>
+                        </div>
+
+                        <div className="rounded-md border border-[#D4CFC5] bg-white/50 p-2 sm:p-3">
+                          <p className="mb-3 text-[10px] font-bold tracking-widest text-[#96908A]">
+                            開発チーム B
+                          </p>
+                          <div className="grid grid-cols-3 gap-2">
+                            {floorEmployees.slice(Math.ceil(floorEmployees.length / 2)).map(renderSeat)}
+                          </div>
+
+                          {floorEmployees.length === 0 && (
+                            <p className="py-8 text-center text-sm text-[#96908A]">
+                              このフロアには登録された社員がいません。
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="flex min-h-32 flex-col items-center justify-center rounded-md border border-[#D4CFC5] bg-white p-2 text-center">
+                          <span className="text-xs font-semibold">休憩スペース</span>
+                          <span className="mt-1 text-[10px] text-[#96908A]">共用エリア</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 右側：選択した座席の詳細 */}
+                <aside className="rounded-xl border border-dashed border-[#D4CFC5] bg-white/50 p-6">
+                  {selectedSeatEmployee && selectedSeatEmployee.floor === floorName ? (
+                    <div className="text-center">
+                      <div
+                        className="mx-auto flex h-16 w-16 items-center justify-center rounded-full text-lg font-bold text-white"
+                        style={{ backgroundColor: avatarColor(selectedSeatEmployee.name) }}
+                      >
+                        {initials(selectedSeatEmployee.name)}
+                      </div>
+
+                      <h3 className="mt-3 font-semibold">{selectedSeatEmployee.name}</h3>
+                      <p className="mt-1 text-xs text-[#96908A]">{selectedSeatEmployee.role}</p>
+
+                      <span
+                        className="mt-3 inline-block rounded-full px-3 py-1 text-xs font-semibold"
+                        style={{
+                          color: departmentColors[selectedSeatEmployee.dept],
+                          backgroundColor: `${departmentColors[selectedSeatEmployee.dept]}15`,
+                        }}
+                      >
+                        {selectedSeatEmployee.dept}
+                      </span>
+
+                      <div className="mt-5 space-y-3 text-left text-sm">
+                        <div className="flex justify-between border-b border-black/10 pb-2">
+                          <span className="text-[#96908A]">勤務地</span>
+                          <span>{selectedSeatEmployee.floor}</span>
+                        </div>
+                        <div className="flex justify-between border-b border-black/10 pb-2">
+                          <span className="text-[#96908A]">座席番号</span>
+                          <span>{selectedSeatEmployee.seat}</span>
+                        </div>
+                        <div className="flex justify-between border-b border-black/10 pb-2">
+                          <span className="text-[#96908A]">在席状況</span>
+                          <span className="flex items-center gap-2">
+                            <StatusDot status={selectedSeatEmployee.status} />
+                            {selectedSeatEmployee.status}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="mt-5 text-left">
+                        <p className="mb-2 text-xs font-bold text-[#96908A]">スキル</p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {selectedSeatEmployee.skills.map((skill) => (
+                            <span
+                              key={skill}
+                              className="rounded border border-[#1E52A0]/20 bg-[#EAF1FB] px-2 py-1 text-[10px] text-[#1E52A0]"
+                            >
+                              {skill}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      <button
+                        onClick={() => setSelectedEmployee(selectedSeatEmployee)}
+                        className="mt-5 w-full rounded-md bg-[#1E52A0] py-3 text-sm font-medium text-white transition hover:bg-[#153D7A]"
+                      >
+                        社員プロフィールを確認
+                      </button>
+
+                      <button
+                        onClick={() => setSelectedSeatEmployee(null)}
+                        className="mt-2 w-full rounded-md border border-black/10 bg-white py-2.5 text-sm text-[#54504A] hover:bg-[#F4F1EC]"
+                      >
+                        選択を解除
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="flex min-h-44 flex-col items-center justify-center text-center">
+                      <span className="text-3xl">👆</span>
+                      <p className="mt-4 text-sm font-semibold text-[#54504A]">
+                        座席をクリック
+                      </p>
+                      <p className="mt-2 text-xs leading-6 text-[#96908A]">
+                        社員の詳細と座席情報を確認できます
+                      </p>
+                    </div>
+                  )}
+                </aside>
+              </div>
+            </section>
           ) : (
+            /* その他の画面 */
             <section className="rounded-xl border border-black/[0.08] bg-white p-6 sm:p-8">
               <p className="mb-2 text-xs font-bold tracking-widest text-[#1E52A0]">
                 FRONTIER / {page.toUpperCase()}
@@ -952,10 +854,10 @@ export default function Home() {
                 {navItems.find((item) => item.id === page)?.label}
               </h1>
               <p className="mt-3 text-sm leading-7 text-[#96908A]">
-                このページはこれから実装できます。社員検索・一覧画面は利用できます。
+                このページはこれから実装できます。社員検索・フロアマップは利用できます。
               </p>
               <button
-                onClick={() => setPage("search")}
+                onClick={() => openPage("search")}
                 className="mt-5 rounded-md bg-[#1E52A0] px-4 py-2 text-sm text-white hover:bg-[#153D7A]"
               >
                 社員一覧に戻る
@@ -965,7 +867,7 @@ export default function Home() {
         </main>
       </div>
 
-      {/* 社員詳細モーダル */}
+      {/* 社員プロフィール詳細モーダル */}
       {selectedEmployee && (
         <div
           className="fixed inset-0 z-50 flex justify-end bg-black/30"
@@ -989,17 +891,14 @@ export default function Home() {
 
               <div
                 className="mb-3 flex h-16 w-16 items-center justify-center rounded-full text-xl font-bold text-white"
-                style={{
-                  backgroundColor: avatarColor(selectedEmployee.name),
-                }}
+                style={{ backgroundColor: avatarColor(selectedEmployee.name) }}
               >
                 {initials(selectedEmployee.name)}
               </div>
 
               <h2 className="font-serif text-xl">{selectedEmployee.name}</h2>
-              <p className="mt-1 text-sm text-[#54504A]">
-                {selectedEmployee.role}
-              </p>
+              <p className="mt-1 text-sm text-[#54504A]">{selectedEmployee.role}</p>
+
               <span
                 className="mt-3 rounded-full px-3 py-1 text-xs font-semibold"
                 style={{
@@ -1027,9 +926,7 @@ export default function Home() {
                     key={label}
                     className="flex gap-3 border-b border-black/[0.06] py-2.5 text-sm"
                   >
-                    <span className="w-20 shrink-0 text-[#96908A]">
-                      {label}
-                    </span>
+                    <span className="w-20 shrink-0 text-[#96908A]">{label}</span>
                     <span className="font-medium">{value}</span>
                   </div>
                 ))}
@@ -1063,7 +960,7 @@ export default function Home() {
               <button
                 onClick={() => {
                   setSelectedEmployee(null);
-                  setPage("thanks");
+                  openPage("thanks");
                 }}
                 className="w-full rounded-md bg-[#1E52A0] py-3 text-sm font-medium text-white transition hover:bg-[#153D7A]"
               >
