@@ -1,9 +1,10 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { CONTROL_CLASS } from "@/components/ui/Field";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/States";
+import { usePageSearchParams } from "@/hooks/usePageSearchParams";
 import { useQuery } from "@/hooks/useQuery";
 import { toQueryString } from "@/lib/navigation";
 import { loadFloorSeats, loadSiteFloors, type SiteFloors } from "@/lib/seats";
@@ -43,7 +44,7 @@ type Selection = { site: number; floor?: number; seat?: number };
 /** 拠点・フロア・座席の選択は URL に持たせ、「この席」をそのまま共有できるようにする */
 function FloorMapContent({ siteFloors }: { siteFloors: SiteFloors[] }) {
   const router = useRouter();
-  const searchParams = useSearchParams();
+  const searchParams = usePageSearchParams("/floor-map");
 
   const { site, floors } =
     siteFloors.find((item) => String(item.site.site_id) === searchParams.get("site")) ??

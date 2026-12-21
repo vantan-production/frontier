@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { useMe } from "@/components/features/auth/AuthProvider";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Pagination } from "@/components/ui/Pagination";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/States";
 import { useMasters } from "@/hooks/useMasters";
+import { usePageSearchParams } from "@/hooks/usePageSearchParams";
 import { useApi, useQuery } from "@/hooks/useQuery";
 import { cn } from "@/lib/cn";
 import { toQueryString } from "@/lib/navigation";
@@ -24,7 +24,7 @@ const STATUS_TABS = [
 
 export function RequestBoard() {
   const { isAdmin } = useMe();
-  const searchParams = useSearchParams();
+  const searchParams = usePageSearchParams("/requests");
   const status = searchParams.get("status") ?? "";
   const page = searchParams.get("page") ?? "1";
 

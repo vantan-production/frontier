@@ -2,7 +2,7 @@
 
 import { Download, UserPlus } from "lucide-react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import type { FormEvent } from "react";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { CONTROL_CLASS } from "@/components/ui/Field";
@@ -10,6 +10,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Pagination } from "@/components/ui/Pagination";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/States";
 import { useAction } from "@/hooks/useAction";
+import { usePageSearchParams } from "@/hooks/usePageSearchParams";
 import { useApi } from "@/hooks/useQuery";
 import { downloadCsv } from "@/lib/download";
 import { toQueryString } from "@/lib/navigation";
@@ -19,7 +20,7 @@ import { EmployeeTable } from "./EmployeeTable";
 
 export function EmployeeAdmin() {
   const router = useRouter();
-  const searchParams = useSearchParams();
+  const searchParams = usePageSearchParams("/admin");
   const keyword = searchParams.get("keyword") ?? "";
   const status = searchParams.get("status") === "0" ? "0" : "1";
   const page = searchParams.get("page") ?? "1";

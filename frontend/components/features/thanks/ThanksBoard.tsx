@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
+import { usePageSearchParams } from "@/hooks/usePageSearchParams";
 import { useApi } from "@/hooks/useQuery";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Pagination } from "@/components/ui/Pagination";
@@ -16,7 +17,7 @@ const PER_PAGE = 20;
 
 export function ThanksBoard() {
   const router = useRouter();
-  const searchParams = useSearchParams();
+  const searchParams = usePageSearchParams("/thanks");
   const page = searchParams.get("page") ?? "1";
   const recipientId = searchParams.get("to");
 

@@ -2,13 +2,14 @@
 
 import { LayoutGrid, List, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Pagination } from "@/components/ui/Pagination";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/States";
+import { usePageSearchParams } from "@/hooks/usePageSearchParams";
 import { useApi } from "@/hooks/useQuery";
 import { cn } from "@/lib/cn";
 import { toQueryString } from "@/lib/navigation";
@@ -22,7 +23,7 @@ type View = "grid" | "list";
 
 export function EmployeeSearch() {
   const router = useRouter();
-  const searchParams = useSearchParams();
+  const searchParams = usePageSearchParams("/employees");
   const filters = readFilters(searchParams);
   const page = searchParams.get("page") ?? "1";
   const [view, setView] = useState<View>("grid");
