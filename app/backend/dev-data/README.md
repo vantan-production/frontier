@@ -1,14 +1,25 @@
-# 取り込み確認用のCSV
+# 開発用のサンプルデータ
 
-CSV一括取込（API 10.1）を試すためのサンプル。**開発用のテストデータで、アプリには同梱されない**
+CSV一括取込（API 10.1）とフロアマップを試すためのサンプル。**開発用のテストデータで、アプリには同梱されない**
 （`src/main/resources` の外に置いてある）。
 
 | ファイル | 内容 |
 | --- | --- |
 | `employees_sample_20.csv` | 20名。**全件が正常に取り込める** |
 | `employees_sample_errors.csv` | 8行。1件だけ正常で、**7件はわざと不正**。エラー表示の確認用 |
+| `floor_mock_employees.sql` | フロアマップの席を埋めるモック社員105名 |
 
-## 使い方
+## モック社員を入れる
+
+`app/backend/dev-data` で実行する。何度流しても重複しない。
+
+```bash
+docker exec -i spring-react-db psql -U user -d db < floor_mock_employees.sql
+```
+
+ログインはできない（アカウント未作成の状態）。社員番号は `EMP97xxx`。
+
+## CSVの使い方
 
 動作確認画面（`/backend-screens.html`）の「社員情報管理 → CSV取込・出力」でアップロードする。
 取込は非同期なので、受付後に表示される job_id で結果を確認する。
@@ -65,5 +76,11 @@ DELETE FROM employees WHERE employee_code LIKE 'EMP95%' OR employee_code LIKE 'E
 DELETE FROM import_jobs;"
 ```
 
-社員番号を `EMP95xxx` / `EMP96xxx` にしてあるのは、**シードの `EMP000xx` と区別して
+モック社員だけを消すとき（サンクスや変更申請で使った社員がいると、外部キー制約で失敗し何も消えない）：
+
+```bash
+docker exec spring-react-db psql -U user -d db -c "DELETE FROM employees WHERE employee_code LIKE 'EMP97%';"
+```
+
+社員番号を、CSVは `EMP95xxx` / `EMP96xxx`、モック社員は `EMP97xxx` にしてあるのは、**シードの `EMP000xx` と区別して
 まとめて消せるようにするため。**
