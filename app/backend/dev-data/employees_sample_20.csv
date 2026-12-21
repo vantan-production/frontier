@@ -1,0 +1,21 @@
+employee_code,name,name_kana,email,tel,hire_date,department_id,position_id,employment_type_id,seat_id
+EMP95001,橋本 美咲,はしもと みさき,hashimoto95001@frontier.example.co.jp,,2017-04-01,2,5,1,
+EMP95002,山崎 里奈,やまざき りな,yamazaki95002@frontier.example.co.jp,03-1429-5998,2020-04-01,2,3,1,1
+EMP95003,松本 杏奈,まつもと あんな,matsumoto95003@frontier.example.co.jp,03-6357-5019,2018-04-23,5,5,1,2
+EMP95004,森 大樹,もり だいき,mori95004@frontier.example.co.jp,,2024-04-01,4,5,1,7
+EMP95005,岡田 健一,おかだ けんいち,okada95005@frontier.example.co.jp,03-8313-3575,2019-12-07,4,,1,
+EMP95006,前田 結衣,まえだ ゆい,maeda95006@frontier.example.co.jp,,2024-04-01,4,3,3,
+EMP95007,坂本 千尋,さかもと ちひろ,sakamoto95007@frontier.example.co.jp,,2019-03-16,4,5,1,11
+EMP95008,村上 智也,むらかみ ともや,murakami95008@frontier.example.co.jp,,2019-04-01,3,4,2,12
+EMP95009,木村 健一,きむら けんいち,kimura95009@frontier.example.co.jp,,2023-04-01,2,,4,
+EMP95010,三浦 瑞希,みうら みずき,miura95010@frontier.example.co.jp,03-9078-2808,2024-10-10,3,5,1,
+EMP95011,林 萌,はやし もえ,hayashi95011@frontier.example.co.jp,03-6193-2137,2020-04-01,3,3,2,
+EMP95012,井上 智也,いのうえ ともや,inoue95012@frontier.example.co.jp,03-3119-9108,2024-07-10,2,5,1,
+EMP95013,藤田 圭介,ふじた けいすけ,fujita95013@frontier.example.co.jp,,2020-04-01,2,4,1,
+EMP95014,近藤 颯太,こんどう そうた,kondo95014@frontier.example.co.jp,03-8636-4198,2018-04-02,4,5,1,
+EMP95015,遠藤 圭介,えんどう けいすけ,endo95015@frontier.example.co.jp,03-2397-7301,2022-10-09,2,5,2,
+EMP95016,石川 悠真,いしかわ ゆうま,ishikawa95016@frontier.example.co.jp,,2022-10-13,1,4,2,
+EMP95017,後藤 圭介,ごとう けいすけ,goto95017@frontier.example.co.jp,03-3585-2076,2024-04-01,2,5,1,
+EMP95018,池田 美咲,いけだ みさき,ikeda95018@frontier.example.co.jp,03-1471-9410,2018-12-25,3,3,1,
+EMP95019,清水 翔太,しみず しょうた,shimizu95019@frontier.example.co.jp,03-9304-4169,2022-04-01,2,5,4,
+EMP95020,福田 七海,ふくだ ななみ,fukuda95020@frontier.example.co.jp,03-4881-1927,2024-01-08,1,5,1,
