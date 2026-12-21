@@ -195,6 +195,47 @@ class EmployeeAccessTest extends ApiTestBase {
         }
     }
 
+    /**
+     * 顔写真は前期スコープでは実装しない（DB設計書 決定事項7）。
+     *
+     * <p>設計書が「{@code image_url} は常に null」「アップロードAPIは未実装」と
+     * 書いているので、実装がそれと一致していることを固定する。
+     * 誰かが部分的に作り始めたら、ここが落ちて気づける。
+     */
+    @Nested
+    @DisplayName("顔写真（前期未実装）")
+    class 顔写真 {
+
+        @Test
+        @DisplayName("image_url は常に null で、キー自体は存在する")
+        void image_urlはnull() throws Exception {
+            mockMvc.perform(get(詳細(他人の社員番号)))
+                    .andExpect(status().isOk())
+                    // 画面側がイニシャル表示にフォールバックできるよう、キーは残す
+                    .andExpect(jsonPath("$.data.image_url").value(Matchers.nullValue()));
+        }
+
+        @Test
+        @DisplayName("アップロードAPI（API 5.2）は存在しない")
+        void アップロードは未実装() throws Exception {
+            String token = loginAndGetAccessToken(一般社員のメール);
+
+            mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                            .multipart("/v1/me/image")
+                            .header("Authorization", "Bearer " + token))
+                    .andExpect(status().isNotFound());
+        }
+
+        @Test
+        @DisplayName("削除API（API 5.3）は存在しない")
+        void 削除は未実装() throws Exception {
+            String token = loginAndGetAccessToken(一般社員のメール);
+
+            mockMvc.perform(delete("/v1/me/image").header("Authorization", "Bearer " + token))
+                    .andExpect(status().isNotFound());
+        }
+    }
+
     @Nested
     @DisplayName("レスポンス構造")
     class レスポンス構造 {
