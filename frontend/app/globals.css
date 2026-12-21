@@ -40,6 +40,11 @@
   --color-dept-orange: #b04415;
   --color-dept-orange-soft: #fbf0ea;
 
+  /* フロアマップの植栽だけで使う */
+  --color-leaf: #4f8f3d;
+  --color-leaf-dark: #2f6b2c;
+  --color-gravel: #cfcac1;
+
   --font-sans: "Noto Sans JP", "Hiragino Sans", sans-serif;
   --font-display: var(--font-dm-serif), "Noto Sans JP", "Hiragino Sans", serif;
   --font-mono: var(--font-dm-mono), monospace;
@@ -55,6 +60,8 @@
 
   --spacing-nav: 56px;
   --spacing-bottom-nav: 60px;
+  /* フロアマップの図の高さ。画面の高さから、図の上下にある見出し・絞り込み・凡例の分を引く */
+  --spacing-floor-plan: max(26rem, calc(100dvh - 22.5rem));
 
   --animate-panel-in: panel-in 0.2s ease-out;
   --animate-drawer-in: drawer-in 0.2s ease-out;

@@ -7,10 +7,12 @@ import type { FloorSeats, SeatOccupancy } from "@/types/api";
 import { Desk } from "./Desk";
 import { FloorLegend } from "./FloorLegend";
 import { arrangeSeats, type Zone } from "./geometry";
+import { Planter } from "./Planter";
 
-const ZOOM_LEVELS = [0.5, 1, 1.5, 2];
-/** 図の1単位を何 px で描くか。小さい画面でも文字が読め、大きい画面で間延びしない範囲 */
-const UNIT_PX = { min: 1.2, max: 1.6 };
+/** 1 のとき、図の全体がスクロールなしで収まる */
+const ZOOM_LEVELS = [1, 1.5, 2, 3];
+/** 図の1単位を描く大きさの上限(px)。席の少ないフロアが間延びしないようにする */
+const MAX_UNIT_PX = 1.6;
 
 type Size = { width: number; height: number };
 
@@ -43,10 +45,10 @@ type Props = {
 export function FloorPlan({ title, floorSeats, selectedSeat, onSelect, onClear }: Props) {
   const { floor, seats } = floorSeats;
   const imageSize = useImageSize(floor.map_image_url);
-  const { scale, zones, outline } = arrangeSeats(seats);
+  const { scale, zones, planters, outline } = arrangeSeats(seats);
   const bounds = imageSize ? { x: 0, y: 0, ...imageSize } : outline;
 
-  const [zoomIndex, setZoomIndex] = useState(1);
+  const [zoomIndex, setZoomIndex] = useState(0);
   const zoom = ZOOM_LEVELS[zoomIndex];
   const scrollerRef = useRef<HTMLDivElement>(null);
   const selectedSeatId = selectedSeat?.seat_id ?? null;
@@ -70,20 +72,27 @@ export function FloorPlan({ title, floorSeats, selectedSeat, onSelect, onClear }
       className="min-w-0 overflow-hidden rounded-md border border-line bg-surface shadow-xs"
     >
       <PlanHeader title={title} seats={seats} selectedSeat={selectedSeat} onClear={onClear} />
-      <div ref={scrollerRef} className="max-h-[70dvh] overflow-auto bg-surface-muted">
+      <div ref={scrollerRef} className="max-h-floor-plan overflow-auto bg-surface-muted">
         <svg
           viewBox={`${bounds.x} ${bounds.y} ${bounds.width} ${bounds.height}`}
           role="group"
           aria-label="座席"
           style={{
-            width: `calc(clamp(${bounds.width * UNIT_PX.min}px, 100%, ${bounds.width * UNIT_PX.max}px) * ${zoom})`,
+            width: `calc(min(100%, var(--spacing-floor-plan) * ${bounds.width / bounds.height}, ${bounds.width * MAX_UNIT_PX}px) * ${zoom})`,
           }}
           className="mx-auto block"
         >
           {imageSize && floor.map_image_url ? (
             <image href={floor.map_image_url} width={imageSize.width} height={imageSize.height} />
           ) : (
-            zones.map((zone) => <ZoneShape key={zone.name} zone={zone} />)
+            <>
+              {zones.map((zone) => (
+                <ZoneShape key={zone.name} zone={zone} />
+              ))}
+              {planters.map((area) => (
+                <Planter key={`${area.x}-${area.y}`} area={area} />
+              ))}
+            </>
           )}
           {seats.map((seat) => (
             <Desk
