@@ -1,0 +1,9 @@
+employee_code,name,name_kana,email,tel,hire_date,department_id,position_id,employment_type_id,seat_id
+EMP96001,正常 太郎,せいじょう たろう,ok96001@frontier.example.co.jp,03-1111-2222,2026-04-01,1,5,1,
+EMP96002,日付不正,ひづけふせい,ng96002@frontier.example.co.jp,,2026/04/01,1,5,1,
+EMP96003,部署なし,ぶしょなし,ng96003@frontier.example.co.jp,,2026-04-01,999,5,1,
+EMP00001,社員番号の重複,しゃいんばんごうのじゅうふく,ng96004@frontier.example.co.jp,,2026-04-01,1,5,1,
+EMP96005,メールの重複,めーるのじゅうふく,takahashi@frontier.example.co.jp,,2026-04-01,1,5,1,
+EMP96006,,しめいなし,ng96006@frontier.example.co.jp,,2026-04-01,1,5,1,
+EMP96007,列が足りない,れつがたりない,ng96007@frontier.example.co.jp
+EMP96008,使用中の座席,しようちゅうのざせき,ng96008@frontier.example.co.jp,,2026-04-01,1,5,1,6
