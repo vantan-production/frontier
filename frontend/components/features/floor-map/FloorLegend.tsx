@@ -14,11 +14,11 @@ export function FloorLegend({ seats }: { seats: SeatOccupancy[] }) {
         </li>
       ))}
       <li className="flex items-center gap-1.5">
-        <span aria-hidden className="h-3 w-4 rounded-sm border border-dashed border-ink-muted" />
+        <span aria-hidden className="h-3 w-4 rounded-sm border border-dashed border-ink-muted bg-canvas" />
         空席
       </li>
       <li className="flex items-center gap-1.5">
-        <span aria-hidden className="h-3 w-4 rounded-sm border-2 border-highlight" />
+        <span aria-hidden className="h-3 w-4 rounded-sm border-2 border-accent bg-accent-soft" />
         選択中
       </li>
     </ul>

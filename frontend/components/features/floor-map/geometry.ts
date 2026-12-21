@@ -1,32 +1,22 @@
 import type { SeatOccupancy } from "@/types/api";
 
 export type Area = { x: number; y: number; width: number; height: number };
+export type Zone = { name: string; area: Area };
 
-/** 座っている人から見た机の向き。down は机が下側にある */
-export type Facing = "down" | "up";
-export type Place = { seat: SeatOccupancy; facing: Facing };
-
-/** ひとつながりの机。rows が2なら、2列が向かい合っている */
-export type Island = { name: string; table: Area; rows: 1 | 2; columnWidth: number };
-
-/** 1人分の大きさ。座席の座標を椅子の中心とし、そこから机までの距離と机の奥行きを持つ */
-export const PLACE = { width: 100, height: 62, deskStart: 16, deskDepth: 44 };
+/** 座席1つの枠の大きさ。座席の座標を中心に置く */
+export const TILE = { width: 94, height: 62 };
+const TILE_GAP = 6;
 const MIN_SCALE = 0.4;
-/** 向かい合わせとみなす、2列の椅子の間隔(縮尺1のとき) */
-const FACING_GAP = { min: 100, max: 170 };
+const ZONE_PADDING = { x: 12, top: 28, bottom: 12 };
+const OUTLINE_MARGIN = 20;
 
-const ROOM_MARGIN = { x: 90, y: 100 };
-const ROOM_MIN_HEIGHT = 340;
-/** 座席の右に取る、植栽とソファのための幅 */
-export const LOUNGE_WIDTH = 330;
-
-/** 座席の間隔が狭いフロアでは、隣と重ならない大きさまで縮める */
+/** 座席の間隔が狭いフロアでは、隣の枠と重ならない大きさまで縮める */
 function scaleFor(seats: SeatOccupancy[]) {
   let scale = 1;
   seats.forEach((seat, index) => {
     for (const other of seats.slice(index + 1)) {
-      const gapX = Math.abs(seat.position_x - other.position_x) / PLACE.width;
-      const gapY = Math.abs(seat.position_y - other.position_y) / PLACE.height;
+      const gapX = Math.abs(seat.position_x - other.position_x) / (TILE.width + TILE_GAP);
+      const gapY = Math.abs(seat.position_y - other.position_y) / (TILE.height + TILE_GAP);
       scale = Math.min(scale, Math.max(gapX, gapY));
     }
   });
@@ -38,83 +28,37 @@ function zoneNameOf(seat: SeatOccupancy) {
   return /([A-Z]+)-?\d+$/.exec(seat.seat_number)?.[1] ?? "";
 }
 
-function groupBy<K>(seats: SeatOccupancy[], keyOf: (seat: SeatOccupancy) => K) {
-  const groups = new Map<K, SeatOccupancy[]>();
-  for (const seat of seats) {
-    const key = keyOf(seat);
-    groups.set(key, [...(groups.get(key) ?? []), seat]);
-  }
-  return groups;
-}
-
-/** 同じ島の座席を、向かい合う2列か、1列ずつの机に分ける */
-function arrangeZone(name: string, seats: SeatOccupancy[], scale: number) {
-  const rows = [...groupBy(seats, (seat) => seat.position_y)]
-    .sort(([a], [b]) => a - b)
-    .map(([y, members]) => ({ y, members }));
-  const places: Place[] = [];
-  const islands: Island[] = [];
-
-  for (let index = 0; index < rows.length; index++) {
-    const row = rows[index];
-    const next = rows.at(index + 1);
-    const gap = next ? next.y - row.y : 0;
-    const isFacing = gap >= FACING_GAP.min * scale && gap <= FACING_GAP.max * scale;
-    const members = isFacing && next ? [...row.members, ...next.members] : row.members;
-
-    const xs = members.map((seat) => seat.position_x);
-    const columnWidth = PLACE.width * scale;
-    const x = Math.min(...xs) - columnWidth / 2;
-    const deskStart = PLACE.deskStart * scale;
-    islands.push({
-      name,
-      rows: isFacing ? 2 : 1,
-      columnWidth,
-      table: {
-        x,
-        y: row.y + deskStart,
-        width: Math.max(...xs) + columnWidth / 2 - x,
-        height: isFacing ? gap - deskStart * 2 : PLACE.deskDepth * scale,
-      },
-    });
-    places.push(...row.members.map((seat) => ({ seat, facing: "down" as const })));
-    if (isFacing && next) {
-      places.push(...next.members.map((seat) => ({ seat, facing: "up" as const })));
-      index++;
-    }
-  }
-  return { places, islands };
-}
-
-/** 座席がすべて入る部屋の大きさ。縦が短いときは、座席を中央に置いて広げる */
-function roomAround(seats: SeatOccupancy[]): Area {
+function areaAround(seats: SeatOccupancy[], scale: number): Area {
   const xs = seats.map((seat) => seat.position_x);
   const ys = seats.map((seat) => seat.position_y);
-  const top = Math.min(...ys);
-  const bottom = Math.max(...ys);
-  const x = Math.min(...xs) - PLACE.width / 2 - ROOM_MARGIN.x;
-  const height = Math.max(bottom - top + ROOM_MARGIN.y * 2, ROOM_MIN_HEIGHT);
+  const x = Math.min(...xs) - (TILE.width / 2) * scale - ZONE_PADDING.x;
+  const y = Math.min(...ys) - (TILE.height / 2) * scale - ZONE_PADDING.top;
   return {
     x,
-    y: (top + bottom - height) / 2,
-    width: Math.max(...xs) + PLACE.width / 2 + LOUNGE_WIDTH - x,
-    height,
+    y,
+    width: Math.max(...xs) + (TILE.width / 2) * scale + ZONE_PADDING.x - x,
+    height: Math.max(...ys) + (TILE.height / 2) * scale + ZONE_PADDING.bottom - y,
   };
 }
 
-/**
- * 座席の座標だけから、机・向き・部屋を決める。
- * 間取りや机の形を返す API は無いため、並び方から推測している。
- */
+/** 座席の座標から、枠の縮尺・島の範囲・図全体の範囲を決める */
 export function arrangeSeats(seats: SeatOccupancy[]) {
   const scale = scaleFor(seats);
-  const zones = [...groupBy(seats, zoneNameOf)].map(([name, members]) =>
-    arrangeZone(name, members, scale),
-  );
-  return {
-    scale,
-    places: zones.flatMap((zone) => zone.places),
-    islands: zones.flatMap((zone) => zone.islands),
-    room: roomAround(seats),
+  const groups = new Map<string, SeatOccupancy[]>();
+  for (const seat of seats) {
+    const name = zoneNameOf(seat);
+    groups.set(name, [...(groups.get(name) ?? []), seat]);
+  }
+  const zones: Zone[] = [...groups]
+    .filter(([name]) => name !== "")
+    .map(([name, members]) => ({ name, area: areaAround(members, scale) }));
+
+  const all = areaAround(seats, scale);
+  const outline: Area = {
+    x: all.x - OUTLINE_MARGIN,
+    y: all.y - OUTLINE_MARGIN,
+    width: all.width + OUTLINE_MARGIN * 2,
+    height: all.height + OUTLINE_MARGIN * 2,
   };
+  return { scale, zones, outline };
 }

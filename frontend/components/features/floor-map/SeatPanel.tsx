@@ -10,8 +10,8 @@ export function SeatPanel({ seat, floorLabel }: { seat: SeatOccupancy; floorLabe
   const { employee } = seat;
 
   return (
-    <section className="rounded-md border-2 border-highlight bg-surface p-4 shadow-md">
-      <h2 className="mb-3 flex items-center gap-1.5 text-xs font-bold text-warn">
+    <section className="rounded-md border-2 border-accent bg-surface p-4">
+      <h2 className="mb-3 flex items-center gap-1.5 text-xs font-bold text-accent">
         <MapPin size={14} aria-hidden />
         選択中の座席
       </h2>

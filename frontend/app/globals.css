@@ -20,7 +20,6 @@
   --color-warn-soft: #fdf6e3;
   --color-danger: #a02020;
   --color-danger-soft: #faeaea;
-  --color-highlight: #f5a623;
   --color-nav: #16120e;
   --color-nav-raised: #2b2722;
   --color-nav-ink: #f0ede8;
@@ -40,24 +39,6 @@
   --color-dept-purple-soft: #f5e8fa;
   --color-dept-orange: #b04415;
   --color-dept-orange-soft: #fbf0ea;
-
-  /* フロアマップの図だけで使う、床・家具・植物の色 */
-  --color-floor: #ecd8b6;
-  --color-floor-line: #dec59b;
-  --color-desk: #dcb47c;
-  --color-desk-line: #b98f57;
-  --color-chair: #34383c;
-  --color-chair-seat: #565c62;
-  --color-leaf: #4f8f3d;
-  --color-leaf-dark: #2f6b2c;
-  --color-pot: #f6f3ee;
-  --color-gravel: #cfcac1;
-  --color-glass: #dce8ef;
-  --color-frame: #4b5661;
-  --color-cabinet: #4a3f37;
-  --color-rug: #c98f56;
-  --color-sofa-gray: #5b6168;
-  --color-sofa-beige: #c4a680;
 
   --font-sans: "Noto Sans JP", "Hiragino Sans", sans-serif;
   --font-display: var(--font-dm-serif), "Noto Sans JP", "Hiragino Sans", serif;
@@ -79,7 +60,6 @@
   --animate-drawer-in: drawer-in 0.2s ease-out;
   --animate-sheet-in: sheet-in 0.2s ease-out;
   --animate-fade-in: fade-in 0.2s ease-out;
-  --animate-seat-pulse: seat-pulse 1.6s ease-in-out infinite;
 
   @keyframes panel-in {
     from { transform: translateX(100%); }
@@ -92,9 +72,6 @@
   }
   @keyframes fade-in {
     from { opacity: 0; }
-  }
-  @keyframes seat-pulse {
-    50% { opacity: 0.55; }
   }
 }
 

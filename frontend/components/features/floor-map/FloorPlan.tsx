@@ -2,21 +2,21 @@
 
 import { Minus, Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Avatar } from "@/components/features/employees/Avatar";
-import { cn } from "@/lib/cn";
+import { Button } from "@/components/ui/Button";
 import type { FloorSeats, SeatOccupancy } from "@/types/api";
 import { Desk } from "./Desk";
-import { Furniture } from "./Furniture";
-import { arrangeSeats } from "./geometry";
-import { Room } from "./Room";
+import { FloorLegend } from "./FloorLegend";
+import { arrangeSeats, type Zone } from "./geometry";
 
 const ZOOM_LEVELS = [0.5, 1, 1.5, 2];
+/** 図の1単位を何 px で描くか。小さい画面でも文字が読め、大きい画面で間延びしない範囲 */
+const UNIT_PX = { min: 1.2, max: 1.6 };
 
 type Size = { width: number; height: number };
 
 /**
  * マップ画像の実寸を調べる。座席の座標は画像上の px なので、実寸が分かれば重ねられる。
- * 画像が無い・読めないときは null のままにし、代わりにオフィスの図を描く。
+ * 画像が無い・読めないときは null のままにし、座席だけの図を出す。
  */
 function useImageSize(url: string | null) {
   const [size, setSize] = useState<Size | null>(null);
@@ -43,8 +43,8 @@ type Props = {
 export function FloorPlan({ title, floorSeats, selectedSeat, onSelect, onClear }: Props) {
   const { floor, seats } = floorSeats;
   const imageSize = useImageSize(floor.map_image_url);
-  const { scale, places, islands, room } = arrangeSeats(seats);
-  const bounds = imageSize ? { x: 0, y: 0, ...imageSize } : room;
+  const { scale, zones, outline } = arrangeSeats(seats);
+  const bounds = imageSize ? { x: 0, y: 0, ...imageSize } : outline;
 
   const [zoomIndex, setZoomIndex] = useState(1);
   const zoom = ZOOM_LEVELS[zoomIndex];
@@ -70,39 +70,36 @@ export function FloorPlan({ title, floorSeats, selectedSeat, onSelect, onClear }
       className="min-w-0 overflow-hidden rounded-md border border-line bg-surface shadow-xs"
     >
       <PlanHeader title={title} seats={seats} selectedSeat={selectedSeat} onClear={onClear} />
-      <div className="relative">
-        <div ref={scrollerRef} className="max-h-[70dvh] overflow-auto bg-canvas">
-          <svg
-            viewBox={`${bounds.x} ${bounds.y} ${bounds.width} ${bounds.height}`}
-            role="group"
-            aria-label="座席"
-            // 幅の狭い画面でも文字が読める大きさを保ち、はみ出す分はスクロールさせる
-            style={{ width: `calc(max(100%, ${bounds.width * 0.95}px) * ${zoom})` }}
-            className="mx-auto block"
-          >
-            {imageSize && floor.map_image_url ? (
-              <image href={floor.map_image_url} width={imageSize.width} height={imageSize.height} />
-            ) : (
-              <>
-                <Room room={room} />
-                <Furniture islands={islands} places={places} scale={scale} />
-              </>
-            )}
-            {places.map(({ seat, facing }) => (
-              <Desk
-                key={seat.seat_id}
-                seat={seat}
-                facing={facing}
-                scale={scale}
-                isSelected={seat.seat_id === selectedSeatId}
-                isDimmed={selectedSeatId !== null && seat.seat_id !== selectedSeatId}
-                onSelect={() => onSelect(seat.seat_id)}
-              />
-            ))}
-          </svg>
-        </div>
-        <ZoomControl index={zoomIndex} onChange={setZoomIndex} />
+      <div ref={scrollerRef} className="max-h-[70dvh] overflow-auto bg-surface-muted">
+        <svg
+          viewBox={`${bounds.x} ${bounds.y} ${bounds.width} ${bounds.height}`}
+          role="group"
+          aria-label="座席"
+          style={{
+            width: `calc(clamp(${bounds.width * UNIT_PX.min}px, 100%, ${bounds.width * UNIT_PX.max}px) * ${zoom})`,
+          }}
+          className="mx-auto block"
+        >
+          {imageSize && floor.map_image_url ? (
+            <image href={floor.map_image_url} width={imageSize.width} height={imageSize.height} />
+          ) : (
+            zones.map((zone) => <ZoneShape key={zone.name} zone={zone} />)
+          )}
+          {seats.map((seat) => (
+            <Desk
+              key={seat.seat_id}
+              seat={seat}
+              scale={scale}
+              isSelected={seat.seat_id === selectedSeatId}
+              onSelect={() => onSelect(seat.seat_id)}
+            />
+          ))}
+        </svg>
       </div>
+      <footer className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line px-4 py-2">
+        <FloorLegend seats={seats} />
+        <ZoomControl index={zoomIndex} onChange={setZoomIndex} />
+      </footer>
     </section>
   );
 }
@@ -111,44 +108,43 @@ type PlanHeaderProps = Pick<Props, "title" | "selectedSeat" | "onClear"> & {
   seats: SeatOccupancy[];
 };
 
-/** 誰を表示しているかを図の上に常に出す。選んでも図の位置がずれないよう、高さは変えない */
+/** 選んでも図の位置がずれないよう、選択の有無で高さは変えない */
 function PlanHeader({ title, seats, selectedSeat, onClear }: PlanHeaderProps) {
-  const employee = selectedSeat?.employee;
   const vacantCount = seats.filter((seat) => !seat.employee).length;
 
   return (
-    <header
-      className={cn(
-        "flex min-h-13 items-center gap-2.5 px-4 py-1 transition-colors duration-150",
-        selectedSeat ? "bg-accent text-white" : "border-b border-line",
-      )}
-    >
-      {selectedSeat ? (
-        <>
-          {employee && <Avatar employee={employee} size="xs" />}
-          <p role="status" className="min-w-0 flex-1 font-medium">
-            {employee ? `${employee.name}さん` : "空席"}
-            <span className="ml-1 text-xs font-normal">
-              ({title} ・ {selectedSeat.seat_number})を表示中
-            </span>
-          </p>
-          <button
-            type="button"
-            onClick={onClear}
-            className="min-h-11 shrink-0 px-2 text-xs underline focus-visible:outline-white"
-          >
-            クリア
-          </button>
-        </>
-      ) : (
-        <>
-          <h2 className="flex-1 font-display text-lg">{title}</h2>
-          <p className="text-xs text-ink-muted">
-            全{seats.length}席 ・ 空席{vacantCount}席
-          </p>
-        </>
-      )}
+    <header className="flex flex-col justify-center border-b border-line px-4 py-1.5 sm:min-h-14 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+      <div className="flex items-center gap-4">
+        <h2 className="text-base font-bold">{title}</h2>
+        <p className="text-ink-sub">
+          使用中 {seats.length - vacantCount}席 / 空席 {vacantCount}席
+        </p>
+      </div>
+      <div className="flex min-h-11 items-center justify-between gap-3">
+        <p role="status" className={selectedSeat ? "font-medium text-accent" : "text-ink-muted"}>
+          {selectedSeat
+            ? `選択中：${selectedSeat.seat_number} ${selectedSeat.employee?.name ?? "空席"}`
+            : "座席は選択されていません"}
+        </p>
+        {selectedSeat && (
+          <Button size="sm" onClick={onClear}>
+            選択を解除
+          </Button>
+        )}
+      </div>
     </header>
+  );
+}
+
+function ZoneShape({ zone }: { zone: Zone }) {
+  const { x, y } = zone.area;
+  return (
+    <g aria-hidden>
+      <rect {...zone.area} rx={4} className="fill-surface stroke-line-strong" />
+      <text x={x + 12} y={y + 19} fontSize={11} className="fill-ink-sub font-bold">
+        {zone.name}エリア
+      </text>
+    </g>
   );
 }
 
@@ -159,7 +155,7 @@ function ZoomControl({ index, onChange }: { index: number; onChange: (index: num
     <div
       role="group"
       aria-label="図の大きさ"
-      className="absolute right-3 bottom-3 flex items-center rounded-sm border border-line-strong bg-surface shadow-sm"
+      className="ml-auto flex items-center rounded-sm border border-line-strong"
     >
       <button
         type="button"

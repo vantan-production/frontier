@@ -9,10 +9,9 @@ import { toQueryString } from "@/lib/navigation";
 import { loadFloorSeats, loadSiteFloors, type SiteFloors } from "@/lib/seats";
 import type { FloorSeats } from "@/types/api";
 import { departmentsOf } from "./floorDepartments";
-import { FloorLegend } from "./FloorLegend";
 import { FloorPlan } from "./FloorPlan";
-import { OccupantList } from "./OccupantList";
 import { SeatFinder } from "./SeatFinder";
+import { SeatList } from "./SeatList";
 import { SeatPanel } from "./SeatPanel";
 
 export function FloorMap() {
@@ -142,16 +141,21 @@ type FloorViewProps = {
 function FloorView(props: FloorViewProps) {
   const { title, floorSeats, selectedSeat, onSelect } = props;
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
-      <div className="flex min-w-0 flex-col gap-3">
-        <FloorPlan {...props} />
-        <FloorLegend seats={floorSeats.seats} />
+    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <FloorPlan {...props} />
+      <div className="flex min-w-0 flex-col gap-4">
+        {/* PCでは一覧の下に出し、一覧から選んだときに行の位置が動かないようにする */}
+        {selectedSeat && (
+          <div className="lg:order-last">
+            <SeatPanel seat={selectedSeat} floorLabel={title} />
+          </div>
+        )}
+        <SeatList
+          seats={floorSeats.seats}
+          selectedSeatId={selectedSeat?.seat_id ?? null}
+          onSelect={onSelect}
+        />
       </div>
-      {selectedSeat ? (
-        <SeatPanel seat={selectedSeat} floorLabel={title} />
-      ) : (
-        <OccupantList seats={floorSeats.seats} onSelect={onSelect} />
-      )}
     </div>
   );
 }
