@@ -124,8 +124,8 @@ class MasterAndFloorReadTest extends ApiTestBase {
             mockMvc.perform(get("/v1/floors/" + floorId + "/seats"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.data.floor.floor_name").value("3階"))
-                    // 本社3階は座席6席、うち4席に在席（シードどおり）
-                    .andExpect(jsonPath("$.data.seats", Matchers.hasSize(6)))
+                    // 本社3階は座席46席（V4のフロア図どおり）、うち4席に在席
+                    .andExpect(jsonPath("$.data.seats", Matchers.hasSize(46)))
                     .andExpect(jsonPath("$.data.seats[0].seat_number").value("3F-A01"))
                     .andExpect(jsonPath("$.data.seats[0].employee.name").value("高橋 誠"))
                     .andExpect(jsonPath("$.data.seats[0].employee.department.department_name")
