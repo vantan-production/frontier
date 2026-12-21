@@ -8,16 +8,25 @@ const SIZE_CLASS = {
   lg: "size-20 text-2xl",
 };
 
-const COLOR_CLASS = [
-  "bg-avatar-1",
-  "bg-avatar-2",
-  "bg-avatar-3",
-  "bg-avatar-4",
-  "bg-avatar-5",
-  "bg-avatar-6",
-  "bg-avatar-7",
-  "bg-avatar-8",
+const COLORS = [
+  { background: "bg-avatar-1", fill: "fill-avatar-1" },
+  { background: "bg-avatar-2", fill: "fill-avatar-2" },
+  { background: "bg-avatar-3", fill: "fill-avatar-3" },
+  { background: "bg-avatar-4", fill: "fill-avatar-4" },
+  { background: "bg-avatar-5", fill: "fill-avatar-5" },
+  { background: "bg-avatar-6", fill: "fill-avatar-6" },
+  { background: "bg-avatar-7", fill: "fill-avatar-7" },
+  { background: "bg-avatar-8", fill: "fill-avatar-8" },
 ];
+
+function colorOf(employeeId: number) {
+  return COLORS[employeeId % COLORS.length];
+}
+
+/** 座席図(SVG)の中で同じ色のアバターを描くときに使う */
+export function avatarFillClass(employeeId: number) {
+  return colorOf(employeeId).fill;
+}
 
 type Props = {
   employee: { employee_id: number; name: string; image_url: string | null };
@@ -41,7 +50,7 @@ export function Avatar({ employee, size = "sm" }: Props) {
       className={cn(
         className,
         "flex items-center justify-center font-bold text-white",
-        COLOR_CLASS[employee.employee_id % COLOR_CLASS.length],
+        colorOf(employee.employee_id).background,
       )}
     >
       {toInitials(employee.name)}

@@ -16,7 +16,7 @@ type Props = {
   name: string;
   selected: EmployeeSummary | null;
   /** 候補に出さない社員(自分自身など) */
-  excludeId: number;
+  excludeId?: number;
   error?: string;
   onSelect: (employee: EmployeeSummary | null) => void;
 };

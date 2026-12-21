@@ -4,11 +4,15 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { CONTROL_CLASS } from "@/components/ui/Field";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/States";
-import { useApi, useQuery } from "@/hooks/useQuery";
+import { useQuery } from "@/hooks/useQuery";
 import { toQueryString } from "@/lib/navigation";
-import { loadSiteFloors, type SiteFloors } from "@/lib/seats";
+import { loadFloorSeats, loadSiteFloors, type SiteFloors } from "@/lib/seats";
 import type { FloorSeats } from "@/types/api";
+import { departmentsOf } from "./floorDepartments";
+import { FloorLegend } from "./FloorLegend";
 import { FloorPlan } from "./FloorPlan";
+import { OccupantList } from "./OccupantList";
+import { SeatFinder } from "./SeatFinder";
 import { SeatPanel } from "./SeatPanel";
 
 export function FloorMap() {
@@ -29,89 +33,125 @@ export function FloorMap() {
   );
 }
 
+function floorLabel({ floor, seats }: FloorSeats) {
+  if (seats.length === 0) return `${floor.floor_name}(座席なし)`;
+  const mainDepartment = departmentsOf(seats)[0]?.department.department_name;
+  return mainDepartment ? `${floor.floor_name} — ${mainDepartment}` : floor.floor_name;
+}
+
+type Selection = { site: number; floor?: number; seat?: number };
+
 /** 拠点・フロア・座席の選択は URL に持たせ、「この席」をそのまま共有できるようにする */
 function FloorMapContent({ siteFloors }: { siteFloors: SiteFloors[] }) {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const current =
-    siteFloors.find(({ site }) => String(site.site_id) === searchParams.get("site")) ??
+  const { site, floors } =
+    siteFloors.find((item) => String(item.site.site_id) === searchParams.get("site")) ??
     siteFloors[0];
-  const floor =
-    current.floors.find((item) => String(item.floor_id) === searchParams.get("floor")) ??
-    // 指定がなければ上の階から。空のフロアより人のいるフロアが先に出やすい
-    current.floors.at(-1);
-  const seatId = Number(searchParams.get("seat")) || null;
-
-  const { data, error, reload } = useApi<FloorSeats>(
-    floor ? `/floors/${floor.floor_id}/seats` : null,
+  const floorSeats = useQuery(`floor-seats-${site.site_id}`, (signal) =>
+    loadFloorSeats(floors, signal),
   );
-  const selectedSeat = data?.data.seats.find((seat) => seat.seat_id === seatId) ?? null;
+  const current =
+    floorSeats.data?.find(({ floor }) => String(floor.floor_id) === searchParams.get("floor")) ??
+    // 指定がなければ、座席のある一番上の階を開く
+    floorSeats.data?.findLast(({ seats }) => seats.length > 0) ??
+    floorSeats.data?.at(-1);
+  const selectedSeat =
+    current?.seats.find((seat) => String(seat.seat_id) === searchParams.get("seat")) ?? null;
 
-  function select(params: { site: number; floor?: number; seat?: number | null }) {
-    router.replace(`/floor-map${toQueryString(params)}`, { scroll: false });
+  function select(selection: Selection) {
+    router.replace(`/floor-map${toQueryString(selection)}`, { scroll: false });
   }
 
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-center gap-2.5">
-        <select
-          aria-label="拠点"
-          value={current.site.site_id}
-          onChange={(event) => select({ site: Number(event.target.value) })}
-          className={`${CONTROL_CLASS} max-w-44`}
-        >
-          {siteFloors.map(({ site }) => (
-            <option key={site.site_id} value={site.site_id}>
-              {site.site_name}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label="フロア"
-          value={floor?.floor_id ?? ""}
-          onChange={(event) =>
-            select({ site: current.site.site_id, floor: Number(event.target.value) })
+      <div className="mb-4 flex flex-wrap items-end gap-2.5">
+        <label className="min-w-0 flex-1 text-xs font-medium text-ink-sub sm:flex-none">
+          <span className="mb-1 block">拠点</span>
+          <select
+            value={site.site_id}
+            onChange={(event) => select({ site: Number(event.target.value) })}
+            className={CONTROL_CLASS}
+          >
+            {siteFloors.map((item) => (
+              <option key={item.site.site_id} value={item.site.site_id}>
+                {item.site.site_name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="min-w-0 flex-1 text-xs font-medium text-ink-sub sm:flex-none">
+          <span className="mb-1 block">フロア</span>
+          <select
+            value={current?.floor.floor_id ?? ""}
+            disabled={!current}
+            onChange={(event) =>
+              select({ site: site.site_id, floor: Number(event.target.value) })
+            }
+            className={CONTROL_CLASS}
+          >
+            {floorSeats.data?.map((item) => (
+              <option key={item.floor.floor_id} value={item.floor.floor_id}>
+                {floorLabel(item)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <SeatFinder
+          onFound={(seat) =>
+            select({
+              site: seat.site.site_id,
+              floor: seat.floor.floor_id,
+              seat: seat.seat_id,
+            })
           }
-          className={`${CONTROL_CLASS} max-w-32`}
-        >
-          {current.floors.map((item) => (
-            <option key={item.floor_id} value={item.floor_id}>
-              {item.floor_name}
-            </option>
-          ))}
-        </select>
-        {current.site.address && (
-          <p className="text-xs text-ink-muted">{current.site.address}</p>
-        )}
+        />
       </div>
 
-      {!floor ? (
+      {floors.length === 0 ? (
         <EmptyState>この拠点にはフロアがまだ登録されていません。</EmptyState>
-      ) : error ? (
-        <ErrorState error={error} onRetry={reload} />
-      ) : !data ? (
+      ) : floorSeats.error ? (
+        <ErrorState error={floorSeats.error} onRetry={floorSeats.reload} />
+      ) : !current ? (
         <LoadingState label="座席を読み込んでいます" />
-      ) : data.data.seats.length === 0 ? (
+      ) : current.seats.length === 0 ? (
         <EmptyState>このフロアには座席がまだ登録されていません。</EmptyState>
       ) : (
-        <div className="grid items-start gap-4 lg:grid-cols-[1fr_18rem]">
-          <FloorPlan
-            key={floor.floor_id}
-            title={`${current.site.site_name} ${floor.floor_name}`}
-            floorSeats={data.data}
-            selectedSeatId={selectedSeat?.seat_id ?? null}
-            onSelect={(seat) =>
-              select({ site: current.site.site_id, floor: floor.floor_id, seat })
-            }
-          />
-          <SeatPanel
-            seat={selectedSeat}
-            floorLabel={`${current.site.site_name} ${floor.floor_name}`}
-            onClear={() => select({ site: current.site.site_id, floor: floor.floor_id })}
-          />
-        </div>
+        <FloorView
+          key={current.floor.floor_id}
+          title={`${site.site_name} ${current.floor.floor_name}`}
+          floorSeats={current}
+          selectedSeat={selectedSeat}
+          onSelect={(seat) => select({ site: site.site_id, floor: current.floor.floor_id, seat })}
+          onClear={() => select({ site: site.site_id, floor: current.floor.floor_id })}
+        />
       )}
     </>
+  );
+}
+
+type FloorViewProps = {
+  title: string;
+  floorSeats: FloorSeats;
+  selectedSeat: FloorSeats["seats"][number] | null;
+  onSelect: (seatId: number) => void;
+  onClear: () => void;
+};
+
+function FloorView(props: FloorViewProps) {
+  const { title, floorSeats, selectedSeat, onSelect } = props;
+  return (
+    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
+      <div className="flex min-w-0 flex-col gap-3">
+        <FloorPlan {...props} />
+        <FloorLegend seats={floorSeats.seats} />
+      </div>
+      {selectedSeat ? (
+        <SeatPanel seat={selectedSeat} floorLabel={title} />
+      ) : (
+        <OccupantList seats={floorSeats.seats} onSelect={onSelect} />
+      )}
+    </div>
   );
 }

@@ -15,6 +15,14 @@ export async function loadSiteFloors(signal?: AbortSignal): Promise<SiteFloors[]
   );
 }
 
+/** 指定したフロアの座席。拠点を開いたときに、その拠点の分をまとめて読む */
+export async function loadFloorSeats(floors: Floor[], signal?: AbortSignal): Promise<FloorSeats[]> {
+  const results = await Promise.all(
+    floors.map((floor) => apiGet<FloorSeats>(`/floors/${floor.floor_id}/seats`, signal)),
+  );
+  return results.map(({ data }) => data);
+}
+
 /** 全フロアの座席。座席を選ぶフォームで使う */
 export async function loadSeatGroups(signal?: AbortSignal): Promise<FloorSeatGroup[]> {
   const siteFloors = await loadSiteFloors(signal);
