@@ -6,9 +6,9 @@ import { Avatar } from "@/components/features/employees/Avatar";
 import { cn } from "@/lib/cn";
 import type { FloorSeats, SeatOccupancy } from "@/types/api";
 import { Desk } from "./Desk";
-import { findFloorLayout } from "./floorLayouts";
-import { FloorStructure, ZoneShape } from "./FloorStructure";
-import { deskScaleFor, outlineOf, zonesOf } from "./geometry";
+import { Furniture } from "./Furniture";
+import { arrangeSeats } from "./geometry";
+import { Room } from "./Room";
 
 const ZOOM_LEVELS = [0.5, 1, 1.5, 2];
 
@@ -16,7 +16,7 @@ type Size = { width: number; height: number };
 
 /**
  * マップ画像の実寸を調べる。座席の座標は画像上の px なので、実寸が分かれば重ねられる。
- * 画像が無い・読めないときは null のままにし、座席だけの図を出す。
+ * 画像が無い・読めないときは null のままにし、代わりにオフィスの図を描く。
  */
 function useImageSize(url: string | null) {
   const [size, setSize] = useState<Size | null>(null);
@@ -42,13 +42,9 @@ type Props = {
 
 export function FloorPlan({ title, floorSeats, selectedSeat, onSelect, onClear }: Props) {
   const { floor, seats } = floorSeats;
-  const layout = findFloorLayout(floor.map_image_url);
-  const imageSize = useImageSize(layout ? null : floor.map_image_url);
-  const scale = deskScaleFor(seats);
-  const bounds =
-    layout || imageSize
-      ? { x: 0, y: 0, width: 0, height: 0, ...(layout ?? imageSize) }
-      : outlineOf(seats, scale);
+  const imageSize = useImageSize(floor.map_image_url);
+  const { scale, places, islands, room } = arrangeSeats(seats);
+  const bounds = imageSize ? { x: 0, y: 0, ...imageSize } : room;
 
   const [zoomIndex, setZoomIndex] = useState(1);
   const zoom = ZOOM_LEVELS[zoomIndex];
@@ -84,16 +80,19 @@ export function FloorPlan({ title, floorSeats, selectedSeat, onSelect, onClear }
             style={{ width: `calc(max(100%, ${bounds.width * 0.95}px) * ${zoom})` }}
             className="mx-auto block"
           >
-            {layout && <FloorStructure layout={layout} />}
-            {imageSize && floor.map_image_url && (
+            {imageSize && floor.map_image_url ? (
               <image href={floor.map_image_url} width={imageSize.width} height={imageSize.height} />
+            ) : (
+              <>
+                <Room room={room} />
+                <Furniture islands={islands} places={places} scale={scale} />
+              </>
             )}
-            {!imageSize &&
-              zonesOf(seats, scale).map((zone) => <ZoneShape key={zone.name} zone={zone} />)}
-            {seats.map((seat) => (
+            {places.map(({ seat, facing }) => (
               <Desk
                 key={seat.seat_id}
                 seat={seat}
+                facing={facing}
                 scale={scale}
                 isSelected={seat.seat_id === selectedSeatId}
                 isDimmed={selectedSeatId !== null && seat.seat_id !== selectedSeatId}

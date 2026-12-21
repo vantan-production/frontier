@@ -4,18 +4,30 @@ import { departmentFillClass } from "@/components/features/employees/DepartmentB
 import { cn } from "@/lib/cn";
 import { toInitials } from "@/lib/format";
 import type { SeatOccupancy } from "@/types/api";
-import { DESK } from "./geometry";
+import type { Facing } from "./geometry";
+
+/** 机の上に置く名札。座席の座標(椅子の中心)からの位置 */
+const PLATE = { x: -46, width: 66, height: 30, offset: 21 };
+const RING = { x: -49, width: 98, start: -23, height: 80 };
 
 type Props = {
   seat: SeatOccupancy;
+  facing: Facing;
   scale: number;
   isSelected: boolean;
   isDimmed: boolean;
   onSelect: () => void;
 };
 
-export function Desk({ seat, scale, isSelected, isDimmed, onSelect }: Props) {
+export function Desk({ seat, facing, scale, isSelected, isDimmed, onSelect }: Props) {
   const { employee } = seat;
+  const plateY = facing === "down" ? PLATE.offset : -PLATE.offset - PLATE.height;
+  const ring = {
+    x: RING.x,
+    y: facing === "down" ? RING.start : -RING.start - RING.height,
+    width: RING.width,
+    height: RING.height,
+  };
 
   function handleKeyDown(event: KeyboardEvent) {
     if (event.key !== "Enter" && event.key !== " ") return;
@@ -30,90 +42,59 @@ export function Desk({ seat, scale, isSelected, isDimmed, onSelect }: Props) {
       tabIndex={0}
       aria-pressed={isSelected}
       aria-label={`${seat.seat_number} ${employee ? `${employee.name} ${employee.department.department_name}` : "空席"}`}
-      transform={`translate(${seat.position_x} ${seat.position_y}) scale(${scale}) translate(${-DESK.width / 2} ${-DESK.height / 2})`}
+      transform={`translate(${seat.position_x} ${seat.position_y}) scale(${scale})`}
       onClick={onSelect}
       onKeyDown={handleKeyDown}
       className={cn(
         "group transition-opacity duration-150",
-        isDimmed && "opacity-35 hover:opacity-100 focus-visible:opacity-100",
+        isDimmed && "opacity-40 hover:opacity-100 focus-visible:opacity-100",
       )}
     >
       {employee && <title>{employee.name}</title>}
-      {isSelected && (
-        <rect
-          x={-5}
-          y={-5}
-          width={DESK.width + 10}
-          height={DESK.height + 10}
-          rx={10}
-          className="animate-seat-pulse fill-highlight"
-        />
-      )}
-      <Chair isTaken={employee !== null} />
+      {/* 椅子から机までの全体を押せるようにする透明な面。選択中は枠として見せる */}
       <rect
-        width={DESK.width}
-        height={DESK.height}
-        rx={6}
-        strokeWidth={isSelected ? 2 : 1.2}
-        strokeDasharray={employee ? undefined : "4 3"}
+        {...ring}
+        rx={8}
+        strokeWidth={isSelected ? 5 : 2}
         className={cn(
-          "transition-colors duration-150",
-          employee ? "fill-surface" : "fill-surface-muted",
-          isSelected ? "stroke-ink" : "stroke-line-strong group-hover:stroke-accent",
+          "fill-transparent transition-colors duration-150",
+          isSelected
+            ? "animate-seat-pulse stroke-highlight"
+            : "stroke-transparent group-hover:stroke-accent",
         )}
       />
-      {employee ? <Occupant seat={seat} employee={employee} /> : <Vacancy seat={seat} />}
+      {employee && (
+        <>
+          <circle r={15} strokeWidth={2} className={cn("stroke-white", avatarFillClass(employee.employee_id))} />
+          <text y={4} textAnchor="middle" fontSize={11} className="fill-white font-bold">
+            {toInitials(employee.name)}
+          </text>
+        </>
+      )}
+      <g transform={`translate(${PLATE.x} ${plateY})`}>
+        <rect
+          width={PLATE.width}
+          height={PLATE.height}
+          rx={3}
+          strokeWidth={isSelected ? 1.5 : 1}
+          strokeDasharray={employee ? undefined : "4 3"}
+          className={cn(
+            employee ? "fill-surface" : "fill-surface/70",
+            isSelected ? "stroke-ink" : employee ? "stroke-desk-line" : "stroke-ink-muted",
+          )}
+        />
+        {employee && (
+          // 部署の色。色だけに頼らないよう、部署名は選択時のカードと読み上げにも出す
+          <rect width={4} height={PLATE.height} rx={2} className={departmentFillClass(employee.department)} />
+        )}
+        <text x={8} y={13} fontSize={10.5} className={employee ? "fill-ink font-bold" : "fill-ink-sub"}>
+          {employee ? fitText(employee.name, 5) : "空席"}
+        </text>
+        <text x={8} y={25} fontSize={9} className="fill-ink-sub">
+          {fitText(seat.seat_number, 6)}
+        </text>
+      </g>
     </g>
-  );
-}
-
-function Chair({ isTaken }: { isTaken: boolean }) {
-  return (
-    <rect
-      x={DESK.width / 2 - 14}
-      y={DESK.height - 6}
-      width={28}
-      height={18}
-      rx={7}
-      className={isTaken ? "fill-line-strong" : "fill-line"}
-    />
-  );
-}
-
-type OccupantProps = { seat: SeatOccupancy; employee: NonNullable<SeatOccupancy["employee"]> };
-
-function Occupant({ seat, employee }: OccupantProps) {
-  return (
-    <>
-      {/* 部署の色。色だけに頼らないよう、部署名は選択時のカードと読み上げにも出す */}
-      <rect x={6} y={8} width={3} height={DESK.height - 16} rx={1.5} className={departmentFillClass(employee.department)} />
-      <circle cx={24} cy={21} r={11} className={avatarFillClass(employee.employee_id)} />
-      <text x={24} y={24.5} textAnchor="middle" fontSize={9.5} className="fill-white font-bold">
-        {toInitials(employee.name)}
-      </text>
-      <text x={39} y={19} fontSize={10.5} className="fill-ink font-bold">
-        {fitText(employee.name, 5)}
-      </text>
-      <text x={39} y={31} fontSize={9} className="fill-ink-sub">
-        {fitText(employee.position?.position_name ?? "", 5.5)}
-      </text>
-      <text x={14} y={48} fontSize={9} className="fill-ink-muted">
-        {seat.seat_number}
-      </text>
-    </>
-  );
-}
-
-function Vacancy({ seat }: { seat: SeatOccupancy }) {
-  return (
-    <>
-      <text x={DESK.width / 2} y={27} textAnchor="middle" fontSize={11} className="fill-ink-muted">
-        空席
-      </text>
-      <text x={DESK.width / 2} y={42} textAnchor="middle" fontSize={9} className="fill-ink-muted">
-        {seat.seat_number}
-      </text>
-    </>
   );
 }
 
