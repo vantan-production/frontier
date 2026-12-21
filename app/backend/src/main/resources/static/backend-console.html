@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>バックエンド動作確認コンソール</title>
+<style>
+  :root{
+    --bg:#11161d; --panel:#171e27; --panel2:#1e2733; --line:#2b3542;
+    --fg:#e6ecf3; --muted:#90a0b2; --accent:#4da3ff;
+    --ok:#3ecf8e; --warn:#ffb454; --err:#ff6b6b; --danger:#b4232c;
+    --get:#4da3ff; --post:#3ecf8e; --put:#ffb454; --patch:#c08cff; --delete:#ff6b6b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+       background:var(--bg);color:var(--fg);font-size:14px;line-height:1.6}
+  code,pre,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+  /* 開発用であることを常に見せる。公開環境に残っていたら気づけるようにする */
+  #banner{background:var(--danger);color:#fff;padding:7px 16px;font-weight:700;font-size:13px;
+          display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  #banner span.sub{font-weight:400;opacity:.9}
+
+  #authbar{background:var(--panel);border-bottom:1px solid var(--line);padding:10px 16px;
+           display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .who{display:flex;gap:8px;align-items:center;margin-left:auto;flex-wrap:wrap}
+  .pill{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;background:var(--panel2)}
+  .pill.admin{border-color:var(--warn);color:var(--warn)}
+  .pill.employee{border-color:var(--accent);color:var(--accent)}
+  .pill.none{color:var(--muted)}
+
+  button{font:inherit;cursor:pointer;background:var(--panel2);color:var(--fg);
+         border:1px solid var(--line);border-radius:6px;padding:5px 12px}
+  button:hover{border-color:var(--accent)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#06121f;font-weight:700}
+  button.ghost{background:transparent}
+  input,select,textarea{font:inherit;background:#0d1218;color:var(--fg);
+         border:1px solid var(--line);border-radius:6px;padding:6px 9px;width:100%}
+  textarea{min-height:150px;resize:vertical}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
+  label{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+  .row{display:flex;gap:8px;align-items:center}
+
+  #layout{display:grid;grid-template-columns:330px 1fr;min-height:calc(100vh - 100px)}
+  @media (max-width:900px){#layout{grid-template-columns:1fr}}
+
+  #list{border-right:1px solid var(--line);background:var(--panel);overflow-y:auto;
+        max-height:calc(100vh - 100px);padding-bottom:30px}
+  #list .search{padding:10px;position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--line)}
+  .group{padding:9px 12px 4px;font-size:11px;letter-spacing:.08em;color:var(--muted);
+         text-transform:uppercase;border-top:1px solid var(--line);margin-top:4px}
+  .ep{display:grid;grid-template-columns:30px 54px 1fr;gap:7px;align-items:baseline;
+      padding:5px 12px;cursor:pointer;border-left:3px solid transparent}
+  .ep:hover{background:var(--panel2)}
+  .ep.on{background:var(--panel2);border-left-color:var(--accent)}
+  .ep .no{color:var(--muted);font-size:11px;text-align:right}
+  .ep .m{font-size:10px;font-weight:700;letter-spacing:.03em}
+  .ep .p{font-size:12px;word-break:break-all}
+  .ep.na{opacity:.45}
+  .m.GET{color:var(--get)} .m.POST{color:var(--post)} .m.PUT{color:var(--put)}
+  .m.PATCH{color:var(--patch)} .m.DELETE{color:var(--delete)}
+
+  #main{padding:16px 20px 60px;overflow-y:auto;max-height:calc(100vh - 100px)}
+  h2{margin:0 0 4px;font-size:17px}
+  .sub{color:var(--muted);font-size:12px;margin-bottom:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+  .card h3{margin:0 0 10px;font-size:13px;color:var(--muted);font-weight:600;
+           letter-spacing:.05em;text-transform:uppercase}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+  .url{background:#0d1218;border:1px solid var(--line);border-radius:6px;padding:8px 10px;
+       font-size:12px;word-break:break-all;color:var(--accent)}
+
+  .status{display:inline-block;font-weight:700;padding:2px 10px;border-radius:5px;font-size:13px}
+  .s2{background:rgba(62,207,142,.15);color:var(--ok)}
+  .s4{background:rgba(255,180,84,.15);color:var(--warn)}
+  .s5{background:rgba(255,107,107,.15);color:var(--err)}
+  pre.out{background:#0d1218;border:1px solid var(--line);border-radius:6px;padding:11px;
+          overflow-x:auto;font-size:12.5px;margin:0;max-height:52vh;overflow-y:auto}
+  .meta{color:var(--muted);font-size:12px;margin:8px 0}
+  .warn{color:var(--warn)}
+  table.smoke{border-collapse:collapse;width:100%;font-size:12.5px}
+  table.smoke td,table.smoke th{border-bottom:1px solid var(--line);padding:4px 7px;text-align:left}
+  .hide{display:none}
+</style>
+</head>
+<body>
+
+<div id="banner">
+  開発用ツール — 公開環境では削除してください
+  <span class="sub">このページは誰でも開けます。トークンを握って管理APIを実行できます。</span>
+</div>
+
+<div id="authbar">
+  <button class="primary" onclick="login('yamamoto@frontier.example.co.jp')">山本（ADMIN）でログイン</button>
+  <button onclick="login('watanabe@frontier.example.co.jp')">渡辺（一般社員）でログイン</button>
+  <button class="ghost" onclick="manualLogin()">手入力</button>
+  <button class="ghost" onclick="logout()">ログアウト</button>
+  <div class="who">
+    <span class="pill none" id="whoName">未ログイン</span>
+    <span class="pill none" id="whoRole">role: -</span>
+    <span class="pill none mono" id="whoToken" title="クリックでトークン全体をコピー"
+          onclick="copyToken()">token: -</span>
+  </div>
+</div>
+
+<div id="layout">
+  <nav id="list">
+    <div class="search">
+      <input id="filter" placeholder="絞り込み（パス・名称・番号）" oninput="renderList()">
+    </div>
+    <div id="eps"></div>
+  </nav>
+
+  <main id="main">
+    <div id="welcome">
+      <h2>バックエンド動作確認コンソール</h2>
+      <div class="sub">エンドポイント設計書の全76本を左に並べています。番号は設計書と同じです。</div>
+
+      <div class="card">
+        <h3>使い方</h3>
+        <p style="margin:0 0 8px">
+          上のボタンでログインすると、以降のリクエストに <code>Authorization: Bearer</code> が自動で付きます。
+          シードのパスワードは <code>Password1!</code> です。
+        </p>
+        <p style="margin:0" class="meta">
+          このページはアプリ自身が配信しているので同一オリジンです。<b>CORSの設定は不要</b>で、
+          日本語もブラウザが自動でURLエンコードするため、curlで400になるような問題は起きません。
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>参照系のまとめ実行</h3>
+        <p style="margin:0 0 10px" class="meta">
+          パスパラメータが不要なGETを順に実行して、ステータスだけ一覧にします。
+          変更は一切しません。権限の切り替え（ADMIN／一般／未ログイン）の確認に使えます。
+        </p>
+        <button class="primary" onclick="smoke()">実行</button>
+        <div id="smokeOut" style="margin-top:12px"></div>
+      </div>
+
+      <div class="card">
+        <h3>このページで確認できないこと</h3>
+        <ul style="margin:0;padding-left:20px" class="meta">
+          <li>トークンの期限切れ（時間を待つ必要があるため自動テストの担当）</li>
+          <li>CSV取込の完了までの通し確認（非同期なので 10.2 を繰り返し叩いて確認する）</li>
+        </ul>
+      </div>
+    </div>
+
+    <div id="detail" class="hide">
+      <h2 id="dTitle"></h2>
+      <div class="sub" id="dSub"></div>
+
+      <div class="card" id="cNotImpl" style="display:none">
+        <h3 class="warn">前期は未実装</h3>
+        <div id="dNote" class="meta"></div>
+      </div>
+
+      <div class="card">
+        <h3>リクエスト</h3>
+        <div class="grid" id="dParams"></div>
+        <div id="dBodyWrap" style="margin-top:10px">
+          <label>リクエストボディ（JSON）</label>
+          <textarea id="dBody" spellcheck="false"></textarea>
+        </div>
+        <div id="dFileWrap" style="margin-top:10px;display:none">
+          <label>CSVファイル（フィールド名 <code>file</code>）</label>
+          <input type="file" id="dFile" accept=".csv,text/csv">
+          <div class="meta">上限は5MB。10,000行で約1.1MBです。</div>
+        </div>
+        <div style="margin-top:12px" class="row">
+          <button class="primary" onclick="run()">実行</button>
+          <button class="ghost" onclick="copyCurl()">curlをコピー</button>
+          <label class="row" style="margin:0;gap:5px;color:var(--muted)">
+            <input type="checkbox" id="noAuth" style="width:auto" onchange="preview()">
+            トークンを付けない
+          </label>
+        </div>
+        <div style="margin-top:10px">
+          <label>送信先</label>
+          <div class="url mono" id="dUrl"></div>
+        </div>
+      </div>
+
+      <div class="card" id="cRes" style="display:none">
+        <h3>レスポンス</h3>
+        <div class="row" style="gap:12px;flex-wrap:wrap">
+          <span class="status" id="rStatus"></span>
+          <span class="meta" id="rTime"></span>
+          <span class="meta mono" id="rType"></span>
+          <span id="rExtra"></span>
+        </div>
+        <div class="meta" id="rHeaders"></div>
+        <pre class="out mono" id="rBody"></pre>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+/* ------------------------------------------------------------------
+   エンドポイント定義。
+   フォームはここから自動生成するので、1本ずつHTMLを書く必要はない。
+   no は エンドポイント設計書 の番号と一致させている。
+   ------------------------------------------------------------------ */
+const SEED_PW = 'Password1!';
+
+/* 社員検索の条件（2.1）。CSV出力（10.3）も同じものを受け付ける */
+const SEARCH_Q = [
+  ['keyword','氏名・カナ・趣味・自己PRに部分一致'],
+  ['department_id','カンマ区切り可'],
+  ['position_id',''],
+  ['site_id',''],
+  ['floor_id',''],
+  ['skill_id','カンマ区切り可'],
+  ['skill_match','AND / OR（既定AND）'],
+  ['certification_id',''],
+  ['certification_match','AND / OR'],
+  ['project_id',''],
+  ['employment_type_id',''],
+  ['status','1=在籍 0=退職（0はADMIN限定）'],
+  ['page','1始まり'],
+  ['per_page','既定20・上限100'],
+  ['sort','例 employee_code,-hire_date'],
+];
+const PAGE_Q = [['page','1始まり'],['per_page','既定20・上限100']];
+
+const EMP_BODY = `{
+  "employee_code": "EMP90001",
+  "name": "新人 太郎",
+  "name_kana": "しんじん たろう",
+  "email": "newcomer@frontier.example.co.jp",
+  "tel": "03-1234-9999",
+  "hire_date": "2026-04-01",
+  "department_id": 1,
+  "position_id": null,
+  "employment_type_id": 1,
+  "seat_id": null
+}`;
+
+const EP = [
+ ['5.1 認証・アカウント',[
+  {no:1,  m:'POST',  p:'/v1/auth/login',    t:'ログイン',           a:'認証不要', b:`{\n  "email": "yamamoto@frontier.example.co.jp",\n  "password": "${SEED_PW}"\n}`},
+  {no:2,  m:'POST',  p:'/v1/auth/refresh',  t:'アクセストークン再発行', a:'認証不要', b:'{\n  "refresh_token": ""\n}', fill:'refresh'},
+  {no:3,  m:'POST',  p:'/v1/auth/logout',   t:'ログアウト',          a:'全社員'},
+  {no:4,  m:'POST',  p:'/v1/accounts',      t:'アカウント作成',       a:'認証不要', b:`{\n  "employee_code": "EMP00010",\n  "email": "kobayashi@frontier.example.co.jp",\n  "password": "${SEED_PW}"\n}`},
+  {no:5,  m:'GET',   p:'/v1/me',            t:'自分の情報取得',       a:'本人'},
+  {no:76, m:'PATCH', p:'/v1/me/password',   t:'パスワード変更',       a:'本人', b:`{\n  "current_password": "${SEED_PW}",\n  "new_password": "Password2!"\n}`},
+ ]],
+ ['5.2 社員の参照',[
+  {no:6, m:'GET', p:'/v1/employees',                   t:'社員検索・一覧', a:'全社員', q:SEARCH_Q},
+  {no:7, m:'GET', p:'/v1/employees/{employee_id}',     t:'社員詳細',      a:'全社員'},
+  {no:8, m:'GET', p:'/v1/employees/{employee_id}/seat',t:'社員の座席取得', a:'全社員'},
+ ]],
+ ['5.3 フロアマップの参照',[
+  {no:9,  m:'GET', p:'/v1/sites',                    t:'拠点一覧',        a:'全社員'},
+  {no:10, m:'GET', p:'/v1/sites/{site_id}/floors',   t:'拠点内のフロア一覧', a:'全社員'},
+  {no:11, m:'GET', p:'/v1/floors/{floor_id}/seats',  t:'フロア内の座席一覧', a:'全社員'},
+ ]],
+ ['5.4 自己プロフィール編集',[
+  {no:12, m:'PATCH',  p:'/v1/me/profile', t:'趣味・自己PRの更新', a:'本人',
+    b:'{\n  "hobby": "登山、写真撮影",\n  "self_pr": "フロントエンド開発が得意です。"\n}'},
+  {no:13, m:'POST',   p:'/v1/me/image',   t:'顔写真アップロード', a:'本人', na:'決定事項7により前期は実装しない。404が返るのが正しい挙動。'},
+  {no:14, m:'DELETE', p:'/v1/me/image',   t:'顔写真削除',       a:'本人', na:'決定事項7により前期は実装しない。404が返るのが正しい挙動。'},
+ ]],
+ ['5.5 社員情報管理',[
+  {no:15, m:'POST',   p:'/v1/employees',               t:'社員の新規登録', a:'ADMIN', b:EMP_BODY},
+  {no:16, m:'PUT',    p:'/v1/employees/{employee_id}', t:'社員情報の更新（全項目置換）', a:'ADMIN', b:EMP_BODY},
+  {no:17, m:'DELETE', p:'/v1/employees/{employee_id}', t:'社員の論理削除', a:'ADMIN'},
+ ]],
+ ['5.6 社員への紐付け',[
+  {no:18, m:'POST',   p:'/v1/employees/{employee_id}/skills', t:'スキル追加', a:'ADMIN',
+    b:'{\n  "skill_id": 10,\n  "proficiency": 2,\n  "experience_years": 1.5\n}'},
+  {no:19, m:'PATCH',  p:'/v1/employees/{employee_id}/skills/{skill_id}', t:'スキルの習熟度・経験年数を更新', a:'ADMIN',
+    b:'{\n  "proficiency": 3,\n  "experience_years": 4.0\n}'},
+  {no:20, m:'DELETE', p:'/v1/employees/{employee_id}/skills/{skill_id}', t:'スキル解除', a:'ADMIN'},
+  {no:21, m:'POST',   p:'/v1/employees/{employee_id}/certifications', t:'資格追加', a:'ADMIN',
+    b:'{\n  "certification_id": 1,\n  "acquire_date": "2025-04-01"\n}'},
+  {no:22, m:'DELETE', p:'/v1/employees/{employee_id}/certifications/{certification_id}', t:'資格解除', a:'ADMIN'},
+  {no:23, m:'POST',   p:'/v1/employees/{employee_id}/projects', t:'担当プロジェクト追加', a:'ADMIN',
+    b:'{\n  "project_id": 1,\n  "role_in_project": "開発担当",\n  "start_date": "2026-04-01",\n  "end_date": null\n}'},
+  {no:24, m:'DELETE', p:'/v1/employees/{employee_id}/projects/{project_id}', t:'担当プロジェクト解除', a:'ADMIN'},
+ ]],
+ ['5.7 マスタ管理',[
+  {no:25, m:'GET',    p:'/v1/departments',                 t:'部署一覧', a:'全社員'},
+  {no:26, m:'POST',   p:'/v1/departments',                 t:'部署登録', a:'ADMIN', b:'{\n  "department_name": "総務部"\n}'},
+  {no:27, m:'PUT',    p:'/v1/departments/{department_id}',  t:'部署更新', a:'ADMIN', b:'{\n  "department_name": "総務部"\n}'},
+  {no:28, m:'DELETE', p:'/v1/departments/{department_id}',  t:'部署削除', a:'ADMIN'},
+  {no:29, m:'GET',    p:'/v1/positions',                   t:'役職一覧', a:'全社員'},
+  {no:30, m:'POST',   p:'/v1/positions',                   t:'役職登録', a:'ADMIN', b:'{\n  "position_name": "主任",\n  "rank": 4\n}'},
+  {no:31, m:'PUT',    p:'/v1/positions/{position_id}',     t:'役職更新', a:'ADMIN', b:'{\n  "position_name": "主任",\n  "rank": 4\n}'},
+  {no:32, m:'DELETE', p:'/v1/positions/{position_id}',     t:'役職削除', a:'ADMIN'},
+  {no:33, m:'POST',   p:'/v1/sites',                       t:'拠点登録', a:'ADMIN', b:'{\n  "site_name": "大阪支社",\n  "address": "大阪府大阪市北区1-1-1"\n}'},
+  {no:34, m:'PUT',    p:'/v1/sites/{site_id}',             t:'拠点更新', a:'ADMIN', b:'{\n  "site_name": "大阪支社",\n  "address": "大阪府大阪市北区1-1-1"\n}'},
+  {no:35, m:'DELETE', p:'/v1/sites/{site_id}',             t:'拠点削除', a:'ADMIN'},
+  {no:36, m:'POST',   p:'/v1/floors',                      t:'フロア登録', a:'ADMIN', b:'{\n  "site_id": 1,\n  "floor_name": "5F",\n  "floor_number": 5,\n  "map_image_url": null\n}'},
+  {no:37, m:'PUT',    p:'/v1/floors/{floor_id}',           t:'フロア更新', a:'ADMIN', b:'{\n  "site_id": 1,\n  "floor_name": "5F",\n  "floor_number": 5,\n  "map_image_url": null\n}'},
+  {no:38, m:'DELETE', p:'/v1/floors/{floor_id}',           t:'フロア削除', a:'ADMIN'},
+  {no:39, m:'POST',   p:'/v1/seats',                       t:'座席登録', a:'ADMIN', b:'{\n  "floor_id": 1,\n  "seat_number": "2F-Z99",\n  "position_x": 100,\n  "position_y": 200\n}'},
+  {no:40, m:'PUT',    p:'/v1/seats/{seat_id}',             t:'座席更新', a:'ADMIN', b:'{\n  "floor_id": 1,\n  "seat_number": "2F-Z99",\n  "position_x": 100,\n  "position_y": 200\n}'},
+  {no:41, m:'DELETE', p:'/v1/seats/{seat_id}',             t:'座席削除', a:'ADMIN'},
+  {no:42, m:'GET',    p:'/v1/employment-types',            t:'雇用形態一覧', a:'全社員'},
+  {no:43, m:'POST',   p:'/v1/employment-types',            t:'雇用形態登録', a:'ADMIN', b:'{\n  "employment_type_name": "契約社員"\n}'},
+  {no:44, m:'PUT',    p:'/v1/employment-types/{employment_type_id}', t:'雇用形態更新', a:'ADMIN', b:'{\n  "employment_type_name": "契約社員"\n}'},
+  {no:45, m:'DELETE', p:'/v1/employment-types/{employment_type_id}', t:'雇用形態削除', a:'ADMIN'},
+  {no:46, m:'GET',    p:'/v1/skills',                      t:'スキルマスタ一覧', a:'全社員'},
+  {no:47, m:'POST',   p:'/v1/skills',                      t:'スキル登録', a:'ADMIN', b:'{\n  "skill_name": "Rust",\n  "category": "プログラミング言語"\n}'},
+  {no:48, m:'PUT',    p:'/v1/skills/{skill_id}',           t:'スキル更新', a:'ADMIN', b:'{\n  "skill_name": "Rust",\n  "category": "プログラミング言語"\n}'},
+  {no:49, m:'DELETE', p:'/v1/skills/{skill_id}',           t:'スキル削除', a:'ADMIN'},
+  {no:50, m:'GET',    p:'/v1/certifications',              t:'資格マスタ一覧', a:'全社員'},
+  {no:51, m:'POST',   p:'/v1/certifications',              t:'資格登録', a:'ADMIN', b:'{\n  "certification_name": "基本情報技術者試験"\n}'},
+  {no:52, m:'PUT',    p:'/v1/certifications/{certification_id}', t:'資格更新', a:'ADMIN', b:'{\n  "certification_name": "基本情報技術者試験"\n}'},
+  {no:53, m:'DELETE', p:'/v1/certifications/{certification_id}', t:'資格削除', a:'ADMIN'},
+  {no:54, m:'GET',    p:'/v1/projects',                    t:'プロジェクト一覧', a:'全社員'},
+  {no:55, m:'POST',   p:'/v1/projects',                    t:'プロジェクト登録', a:'ADMIN', b:'{\n  "project_name": "新販売管理システム",\n  "start_date": "2026-04-01",\n  "end_date": null,\n  "description": "刷新プロジェクト"\n}'},
+  {no:56, m:'PUT',    p:'/v1/projects/{project_id}',       t:'プロジェクト更新', a:'ADMIN', b:'{\n  "project_name": "新販売管理システム",\n  "start_date": "2026-04-01",\n  "end_date": null,\n  "description": "刷新プロジェクト"\n}'},
+  {no:57, m:'DELETE', p:'/v1/projects/{project_id}',       t:'プロジェクト削除', a:'ADMIN'},
+  {no:58, m:'GET',    p:'/v1/permissions',                 t:'権限マスタ一覧', a:'ADMIN', na:'決定事項1により role の2値で表現するため、権限マスタは前期未使用。404が正しい。'},
+  {no:59, m:'POST',   p:'/v1/permissions',                 t:'権限登録', a:'ADMIN', na:'決定事項1により前期未使用。404が正しい。'},
+  {no:60, m:'PUT',    p:'/v1/permissions/{permission_id}', t:'権限更新', a:'ADMIN', na:'決定事項1により前期未使用。404が正しい。'},
+  {no:61, m:'DELETE', p:'/v1/permissions/{permission_id}', t:'権限削除', a:'ADMIN', na:'決定事項1により前期未使用。404が正しい。'},
+  {no:62, m:'GET',    p:'/v1/permission-assignments',      t:'権限付与の一覧', a:'ADMIN', na:'決定事項1により前期未使用。404が正しい。'},
+  {no:63, m:'POST',   p:'/v1/permission-assignments',      t:'権限付与', a:'ADMIN', na:'決定事項1により前期未使用。404が正しい。'},
+  {no:64, m:'DELETE', p:'/v1/permission-assignments/{assignment_id}', t:'権限剥奪', a:'ADMIN', na:'決定事項1により前期未使用。404が正しい。'},
+ ]],
+ ['5.8 サンクスメッセージ',[
+  {no:65, m:'POST', p:'/v1/thanks-messages', t:'メッセージ送信', a:'全社員',
+    b:'{\n  "to_employee_id": 6,\n  "body": "資料作成を手伝ってくれてありがとう！"\n}'},
+  {no:66, m:'GET',  p:'/v1/thanks-messages', t:'タイムライン取得（新着順）', a:'全社員', q:PAGE_Q},
+  {no:67, m:'GET',  p:'/v1/employees/{employee_id}/thanks-messages', t:'社員別の送受信履歴', a:'全社員',
+    q:[['type','sent / received / all（既定all）'],...PAGE_Q]},
+ ]],
+ ['5.9 基本情報変更申請',[
+  {no:68, m:'POST',   p:'/v1/change-requests', t:'変更申請の作成', a:'全社員',
+    b:'{\n  "target_field": "tel",\n  "after_value": "03-1234-0000",\n  "reason": "携帯番号が変わりました"\n}',
+    note:'申請できる項目は name / name_kana / tel / hire_date / department_id / position_id / employment_type_id / seat_id のみ。趣味・自己PRは5.1で直接更新する。'},
+  {no:69, m:'GET',    p:'/v1/change-requests', t:'申請一覧', a:'全社員',
+    q:[['status','0=申請中 1=承認 2=却下'],...PAGE_Q]},
+  {no:70, m:'GET',    p:'/v1/change-requests/{request_id}', t:'申請詳細', a:'本人/ADMIN'},
+  {no:71, m:'PATCH',  p:'/v1/change-requests/{request_id}', t:'承認・却下', a:'ADMIN',
+    b:'{\n  "status": 1,\n  "comment": "確認しました"\n}', note:'status は 1=承認 / 2=却下。0（申請中）を指定すると422。'},
+  {no:72, m:'DELETE', p:'/v1/change-requests/{request_id}', t:'申請の取り下げ', a:'本人'},
+ ]],
+ ['5.10 一括インポート／エクスポート',[
+  {no:73, m:'POST', p:'/v1/employees/import', t:'CSV一括取込（非同期）', a:'ADMIN', file:true,
+    note:'受付時点で202とjob_idを返す。結果は 10.2 で取得する。'},
+  {no:74, m:'GET',  p:'/v1/employees/import/{job_id}', t:'取込結果の確認', a:'ADMIN'},
+  {no:75, m:'GET',  p:'/v1/employees/export', t:'CSV出力', a:'ADMIN', q:SEARCH_Q, download:true,
+    note:'page / per_page は無効で常に全件。Excel対応のためUTF-8 BOM付き。'},
+ ]],
+];
+
+const ALL = EP.flatMap(([g,list]) => list.map(e => ({...e, g})));
+
+/* ---------------- 認証状態 ---------------- */
+let auth = {token:null, refresh:null, name:null, role:null};
+try{
+  const s = localStorage.getItem('bc.auth');
+  if(s) auth = JSON.parse(s);
+}catch(e){ /* プライベートウィンドウ等では使えないので無視する */ }
+
+function saveAuth(){
+  try{ localStorage.setItem('bc.auth', JSON.stringify(auth)); }catch(e){}
+  renderWho();
+}
+function renderWho(){
+  const n = document.getElementById('whoName');
+  const r = document.getElementById('whoRole');
+  const t = document.getElementById('whoToken');
+  n.textContent = auth.name || '未ログイン';
+  r.textContent = 'role: ' + (auth.role || '-');
+  t.textContent = 'token: ' + (auth.token ? auth.token.slice(0,10) + '…' : '-');
+  n.className = 'pill ' + (auth.token ? 'employee' : 'none');
+  r.className = 'pill ' + (auth.role === 'ADMIN' ? 'admin' : auth.role ? 'employee' : 'none');
+  t.className = 'pill mono ' + (auth.token ? '' : 'none');
+}
+async function login(email, password){
+  const pw = password || SEED_PW;
+  const res = await fetch('/v1/auth/login', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({email, password: pw})
+  });
+  const body = await res.json().catch(() => null);
+  if(!res.ok){
+    alert('ログインできませんでした（' + res.status + '）\n' + JSON.stringify(body, null, 2));
+    return;
+  }
+  /* ログインのレスポンスは data で包まれず、トークンが直接返る */
+  auth = {token: body.access_token, refresh: body.refresh_token,
+          name: body.employee && body.employee.name, role: body.employee && body.employee.role};
+  saveAuth();
+  preview();
+}
+function manualLogin(){
+  const email = prompt('メールアドレス');
+  if(!email) return;
+  const pw = prompt('パスワード', SEED_PW);
+  if(pw === null) return;
+  login(email, pw);
+}
+async function logout(){
+  if(auth.token){
+    await fetch('/v1/auth/logout', {method:'POST', headers:{Authorization:'Bearer ' + auth.token}})
+      .catch(() => {});
+  }
+  auth = {token:null, refresh:null, name:null, role:null};
+  saveAuth();
+  preview();
+}
+function copyToken(){
+  if(!auth.token) return;
+  navigator.clipboard.writeText(auth.token).then(() => alert('トークンをコピーしました'));
+}
+
+/* ---------------- 一覧 ---------------- */
+let current = null;
+
+function renderList(){
+  const kw = document.getElementById('filter').value.trim().toLowerCase();
+  const box = document.getElementById('eps');
+  box.innerHTML = '';
+  for(const [g, list] of EP){
+    const hits = list.filter(e =>
+      !kw || e.p.toLowerCase().includes(kw) || e.t.toLowerCase().includes(kw)
+      || String(e.no) === kw || e.m.toLowerCase() === kw);
+    if(!hits.length) continue;
+    const h = document.createElement('div');
+    h.className = 'group';
+    h.textContent = g + '（' + hits.length + '）';
+    box.appendChild(h);
+    for(const e of hits){
+      const d = document.createElement('div');
+      d.className = 'ep' + (e.na ? ' na' : '') + (current && current.no === e.no ? ' on' : '');
+      d.innerHTML = '<div class="no">' + e.no + '</div>'
+        + '<div class="m ' + e.m + '">' + e.m + '</div>'
+        + '<div class="p">' + e.p.replace('/v1','') + '<br><span class="meta">' + e.t + '</span></div>';
+      d.onclick = () => select(e.no);
+      box.appendChild(d);
+    }
+  }
+}
+
+function pathParams(ep){
+  return [...ep.p.matchAll(/\{(\w+)\}/g)].map(m => m[1]);
+}
+
+function select(no){
+  current = ALL.find(e => e.no === no);
+  document.getElementById('welcome').classList.add('hide');
+  document.getElementById('detail').classList.remove('hide');
+  document.getElementById('cRes').style.display = 'none';
+
+  const ep = current;
+  document.getElementById('dTitle').textContent = 'No.' + ep.no + '  ' + ep.m + ' ' + ep.p;
+  document.getElementById('dSub').textContent = ep.t + ' ／ 権限: ' + ep.a
+    + (ep.note ? '　—　' + ep.note : '');
+
+  document.getElementById('cNotImpl').style.display = ep.na ? '' : 'none';
+  if(ep.na) document.getElementById('dNote').textContent = ep.na;
+
+  /* パスパラメータとクエリの入力欄を定義から生成する */
+  const g = document.getElementById('dParams');
+  g.innerHTML = '';
+  for(const name of pathParams(ep)){
+    g.appendChild(field('path:' + name, name, '必須', defaultFor(name)));
+  }
+  for(const [name, hint] of (ep.q || [])){
+    g.appendChild(field('query:' + name, name, hint, ''));
+  }
+  if(!g.children.length) g.innerHTML = '<div class="meta">入力する項目はありません。</div>';
+
+  const hasBody = !!ep.b;
+  document.getElementById('dBodyWrap').style.display = hasBody ? '' : 'none';
+  if(hasBody){
+    let v = ep.b;
+    if(ep.fill === 'refresh' && auth.refresh){
+      v = JSON.stringify({refresh_token: auth.refresh}, null, 2);
+    }
+    document.getElementById('dBody').value = v;
+  }
+  document.getElementById('dFileWrap').style.display = ep.file ? '' : 'none';
+
+  renderList();
+  preview();
+}
+
+/* シードに存在する値を初期値に入れておき、すぐ実行できるようにする */
+function defaultFor(name){
+  const d = {employee_id:'6', site_id:'1', floor_id:'1', skill_id:'10', department_id:'1',
+             position_id:'1', seat_id:'1', certification_id:'1', project_id:'1',
+             employment_type_id:'1', request_id:'1', job_id:'imp_19990101_001',
+             permission_id:'1', assignment_id:'1'};
+  return d[name] || '';
+}
+
+function field(id, label, hint, value){
+  const w = document.createElement('div');
+  w.innerHTML = '<label>' + label + (hint ? ' <span style="opacity:.7">— ' + hint + '</span>' : '') + '</label>';
+  const i = document.createElement('input');
+  i.id = id; i.value = value; i.oninput = preview;
+  w.appendChild(i);
+  return w;
+}
+
+/* ---------------- 実行 ---------------- */
+function buildUrl(){
+  const ep = current;
+  let path = ep.p;
+  for(const name of pathParams(ep)){
+    const v = (document.getElementById('path:' + name) || {}).value || '';
+    path = path.replace('{' + name + '}', encodeURIComponent(v));
+  }
+  const qs = new URLSearchParams();
+  for(const [name] of (ep.q || [])){
+    const v = (document.getElementById('query:' + name) || {}).value;
+    if(v !== undefined && v !== '') qs.append(name, v);
+  }
+  const s = qs.toString();
+  return path + (s ? '?' + s : '');
+}
+
+function preview(){
+  if(!current) return;
+  const useAuth = !document.getElementById('noAuth').checked && auth.token;
+  document.getElementById('dUrl').textContent =
+    current.m + ' ' + location.origin + buildUrl()
+    + (useAuth ? '   （Authorization 付き）' : '   （Authorization なし）');
+}
+
+function copyCurl(){
+  const ep = current;
+  const useAuth = !document.getElementById('noAuth').checked && auth.token;
+  let c = "curl -i -X " + ep.m + " '" + location.origin + buildUrl() + "'";
+  if(useAuth) c += " \\\n  -H 'Authorization: Bearer " + auth.token + "'";
+  if(ep.b) c += " \\\n  -H 'Content-Type: application/json' \\\n  --data-raw '"
+    + document.getElementById('dBody').value.replace(/'/g, "'\\''") + "'";
+  if(ep.file) c += " \\\n  -F 'file=@employees.csv'";
+  navigator.clipboard.writeText(c).then(() => alert('curlをコピーしました'));
+}
+
+async function run(){
+  const ep = current;
+  const url = buildUrl();
+  const headers = {};
+  if(!document.getElementById('noAuth').checked && auth.token){
+    headers.Authorization = 'Bearer ' + auth.token;
+  }
+  let body;
+  if(ep.file){
+    const f = document.getElementById('dFile').files[0];
+    if(!f){ alert('CSVファイルを選んでください'); return; }
+    body = new FormData();
+    body.append('file', f);           /* フィールド名は file で固定 */
+  }else if(ep.b){
+    body = document.getElementById('dBody').value;
+    headers['Content-Type'] = 'application/json';
+  }
+
+  const t0 = performance.now();
+  let res;
+  try{
+    res = await fetch(url, {method: ep.m, headers, body});
+  }catch(err){
+    show(0, 0, '', 'リクエストが失敗しました: ' + err.message, '');
+    return;
+  }
+  const ms = Math.round(performance.now() - t0);
+  const type = res.headers.get('content-type') || '';
+
+  let text, extra = '';
+  if(type.includes('text/csv')){
+    /* CSVはそのまま落とせるようにする。BOMの有無もここで確認できる */
+    const blob = await res.blob();
+    const raw = await blob.text();
+    const bom = raw.charCodeAt(0) === 0xFEFF;
+    text = raw.split('\n').slice(0, 30).join('\n')
+      + (raw.split('\n').length > 30 ? '\n…（以下省略）' : '');
+    extra = '<button onclick="dl()">ダウンロード</button>'
+      + '<span class="meta" style="margin-left:8px">BOM: ' + (bom ? 'あり（正しい）' : 'なし')
+      + ' ／ 行数: ' + raw.replace(/\n$/,'').split('\n').length + '</span>';
+    window.__csv = raw;
+  }else{
+    const raw = await res.text();
+    try{ text = JSON.stringify(JSON.parse(raw), null, 2); }
+    catch(e){ text = raw || '(本文なし)'; }
+  }
+
+  const loc = res.headers.get('location');
+  show(res.status, ms, type, text, extra, loc);
+
+  /* ログインやログアウトを叩いたら画面の認証状態も合わせる */
+  if(ep.no === 1 && res.ok){
+    try{
+      const j = JSON.parse(text);
+      auth = {token:j.access_token, refresh:j.refresh_token,
+              name:j.employee && j.employee.name, role:j.employee && j.employee.role};
+      saveAuth();
+    }catch(e){}
+  }
+  if(ep.no === 2 && res.ok){
+    try{ auth.token = JSON.parse(text).access_token; saveAuth(); }catch(e){}
+  }
+  if(ep.no === 3 && res.ok){
+    auth = {token:null, refresh:null, name:null, role:null};
+    saveAuth();
+  }
+}
+
+function dl(){
+  const b = new Blob([window.__csv], {type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(b);
+  a.download = 'employees.csv';
+  a.click();
+}
+
+function show(status, ms, type, text, extra, loc){
+  document.getElementById('cRes').style.display = '';
+  const s = document.getElementById('rStatus');
+  s.textContent = status || '通信失敗';
+  s.className = 'status s' + String(status).charAt(0);
+  document.getElementById('rTime').textContent = ms + 'ms';
+  document.getElementById('rType').textContent = type;
+  document.getElementById('rExtra').innerHTML = extra || '';
+  document.getElementById('rHeaders').textContent = loc ? 'Location: ' + loc : '';
+  document.getElementById('rBody').textContent = text;
+}
+
+/* ---------------- 参照系のまとめ実行 ---------------- */
+async function smoke(){
+  const targets = ALL.filter(e => e.m === 'GET' && !pathParams(e).length);
+  const out = document.getElementById('smokeOut');
+  const rows = [];
+  out.innerHTML = '<div class="meta">実行中…</div>';
+
+  for(const e of targets){
+    const headers = auth.token ? {Authorization:'Bearer ' + auth.token} : {};
+    const t0 = performance.now();
+    let st, note = '';
+    try{
+      const r = await fetch(e.p, {headers});
+      st = r.status;
+    }catch(err){ st = 0; note = err.message; }
+    const ms = Math.round(performance.now() - t0);
+    if(e.na) note = st === 404 ? '未実装（404が正しい）' : '未実装のはずが ' + st;
+    rows.push([e.no, e.m, e.p, st, ms, note]);
+  }
+
+  const ok = rows.filter(r => r[3] >= 200 && r[3] < 300).length;
+  out.innerHTML =
+    '<div class="meta">' + rows.length + '本を実行：2xx が ' + ok + '本（'
+    + (auth.name ? auth.name + ' / ' + auth.role : '未ログイン') + '）</div>'
+    + '<table class="smoke"><tr><th>No</th><th>パス</th><th>status</th><th>時間</th><th>備考</th></tr>'
+    + rows.map(r => '<tr><td>' + r[0] + '</td><td class="mono">' + r[2] + '</td>'
+        + '<td><span class="status s' + String(r[3]).charAt(0) + '">' + r[3] + '</span></td>'
+        + '<td>' + r[4] + 'ms</td><td class="meta">' + r[5] + '</td></tr>').join('')
+    + '</table>';
+}
+
+renderWho();
+renderList();
+</script>
+</body>
+</html>
