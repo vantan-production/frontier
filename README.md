@@ -103,12 +103,30 @@ Vite が `backend:8080` に転送するので、CORS の設定は不要（[app/f
 
 ---
 
-## バックエンドの動作確認コンソール（開発用）
+## バックエンドの動作確認ページ（開発用）
 
 API を手で叩いて確認するためのページ。**製品の画面ではなく開発ツール**で、バックエンドの
 動作確認専用。フロントエンドの実装とは無関係。
 
-http://localhost:8081/backend-console.html
+確認用のページは2枚ある。どちらも開発用で、`app/frontend/` には関係しない。
+
+| ページ | URL | 用途 |
+| --- | --- | --- |
+| 動作確認画面 | http://localhost:8081/backend-screens.html | **画面を操作して確かめる。** ログイン・社員検索・社員詳細 |
+| APIコンソール | http://localhost:8081/backend-console.html | **エンドポイントを選んで叩く。** 全76本 |
+
+### 動作確認画面（backend-screens.html）
+
+ログイン → 検索 → 詳細、という普通の操作でバックエンドの挙動を確かめる。
+
+- 右上で **ADMIN / 一般社員 / 未ログイン** を切り替えると、同じ画面の見え方が変わる
+- 一般社員で他人を開くと、メール・電話の欄が**キーごと消える**のが見える
+- 退職者は一般社員だと検索に出ず、直接開くと404になる
+- 画面下に**直前のリクエスト（メソッド・パス・ステータス・所要時間）**を常時表示する。
+  クリックするとレスポンス本文が開く。画面のバグかAPIのバグかを切り分けるため
+- 顔写真は前期スコープ外（決定事項7）なので、イニシャルを表示している
+
+### APIコンソール（backend-console.html）
 
 - エンドポイント設計書の全76本を一覧から選んで実行できる（番号は設計書と同じ）
 - ボタン1つでシードのアカウントにログインでき、以降は `Authorization` が自動で付く
@@ -123,8 +141,9 @@ http://localhost:8081/backend-console.html
 > **公開前に削除すること。**
 > 認証なしで誰でも開けるページで、ログインすれば管理APIも実行できる。
 > 社外に出す環境を作る場合は
-> [app/backend/src/main/resources/static/backend-console.html](app/backend/src/main/resources/static/backend-console.html)
-> を削除する（または dev プロファイルでのみ配信するよう設定する）。
+> [app/backend/src/main/resources/static/](app/backend/src/main/resources/static/) 配下の
+> `backend-screens.html` と `backend-console.html` を削除する
+> （または dev プロファイルでのみ配信するよう設定する）。
 
 ---
 

@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>社員情報管理システム（動作確認用）</title>
+<style>
+  :root{
+    --bg:#f4f6f9; --card:#fff; --line:#dfe4ea; --fg:#1d2733; --muted:#6b7a8d;
+    --accent:#2563eb; --accent-w:#eff4ff; --ok:#17864a; --warn:#9a5b00; --err:#b4232c;
+    --danger:#b4232c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font-size:14px;line-height:1.65;
+       font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+       padding-bottom:62px}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  a{color:var(--accent)}
+
+  /* 開発用であることを常に見せる */
+  #banner{background:var(--danger);color:#fff;padding:6px 16px;font-size:12.5px;font-weight:700}
+  #banner span{font-weight:400;opacity:.92}
+
+  header{background:var(--card);border-bottom:1px solid var(--line);padding:11px 18px;
+         display:flex;gap:14px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:20}
+  header h1{font-size:15px;margin:0;font-weight:700;letter-spacing:.02em}
+  header h1 small{font-weight:400;color:var(--muted);font-size:12px;margin-left:6px}
+  .switcher{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .switcher .lbl{font-size:11.5px;color:var(--muted);margin-right:2px}
+
+  button{font:inherit;cursor:pointer;background:#fff;color:var(--fg);border:1px solid var(--line);
+         border-radius:7px;padding:6px 13px}
+  button:hover{border-color:var(--accent);color:var(--accent)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  button.primary:hover{opacity:.9;color:#fff}
+  button.on{background:var(--accent-w);border-color:var(--accent);color:var(--accent);font-weight:600}
+  button.sm{padding:3px 10px;font-size:12.5px}
+  input,select{font:inherit;background:#fff;color:var(--fg);border:1px solid var(--line);
+       border-radius:7px;padding:7px 10px;width:100%}
+  input:focus,select:focus{outline:none;border-color:var(--accent)}
+  label{display:block;font-size:11.5px;color:var(--muted);margin-bottom:3px;font-weight:600}
+
+  main{max-width:1080px;margin:0 auto;padding:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:16px;margin-bottom:16px}
+  .card h2{margin:0 0 3px;font-size:16px}
+  .card h3{margin:0 0 10px;font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+  .muted{color:var(--muted)}
+  .small{font-size:12.5px}
+
+  /* 検索条件 */
+  .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:11px}
+  .radios{display:flex;gap:12px;align-items:center;padding-top:5px}
+  .radios label{display:flex;gap:4px;align-items:center;margin:0;font-weight:400;color:var(--fg)}
+  .radios input{width:auto}
+
+  /* 一覧 */
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:13px}
+  .emp{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:14px;
+       cursor:pointer;display:flex;gap:12px;align-items:flex-start;transition:.12s}
+  .emp:hover{border-color:var(--accent);box-shadow:0 2px 10px rgba(37,99,235,.09);transform:translateY(-1px)}
+  .ava{width:46px;height:46px;border-radius:50%;flex:0 0 46px;display:grid;place-items:center;
+       color:#fff;font-weight:700;font-size:16px;letter-spacing:.04em}
+  .ava.lg{width:78px;height:78px;flex-basis:78px;font-size:27px}
+  .emp .nm{font-weight:700;line-height:1.35}
+  .emp .kn{font-size:11.5px;color:var(--muted)}
+  .emp .dp{font-size:12.5px;margin-top:3px}
+  .chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+  .chip{font-size:11px;background:var(--accent-w);color:var(--accent);border-radius:999px;padding:1px 8px}
+  .chip.plain{background:#f1f3f6;color:var(--muted)}
+
+  .pager{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:16px}
+  .badge{display:inline-block;font-size:11.5px;font-weight:700;border-radius:5px;padding:1px 8px}
+  .badge.active{background:#e7f6ed;color:var(--ok)}
+  .badge.retired{background:#f1f3f6;color:var(--muted)}
+  .badge.admin{background:#fdf2e3;color:var(--warn)}
+
+  /* 詳細 */
+  .rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  .rows .k{font-size:11.5px;color:var(--muted);font-weight:600}
+  .rows .v{font-size:14px}
+  .hidden-note{background:#fdf2e3;border:1px solid #f0d9b0;border-radius:8px;padding:10px 12px;
+               font-size:12.5px;color:var(--warn)}
+  table.t{border-collapse:collapse;width:100%;font-size:13px}
+  table.t th,table.t td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+  table.t th{font-size:11.5px;color:var(--muted);font-weight:600}
+  .stars{color:var(--accent);letter-spacing:2px}
+
+  /* 直前のリクエスト */
+  #bar{position:fixed;left:0;right:0;bottom:0;background:#1d2733;color:#e6ecf3;z-index:30;
+       border-top:1px solid #2b3542}
+  #barHead{display:flex;gap:12px;align-items:center;padding:8px 16px;cursor:pointer;flex-wrap:wrap}
+  #barHead .ttl{font-size:11px;color:#90a0b2;letter-spacing:.06em}
+  #barHead .st{font-weight:700;border-radius:5px;padding:1px 9px;font-size:12.5px}
+  .st.s2{background:rgba(62,207,142,.18);color:#5fe0a8}
+  .st.s4{background:rgba(255,180,84,.18);color:#ffc983}
+  .st.s5{background:rgba(255,107,107,.18);color:#ff9d9d}
+  #barHead .pt{font-size:12.5px;word-break:break-all}
+  #barHead .tm{margin-left:auto;font-size:12px;color:#90a0b2}
+  #barBody{display:none;border-top:1px solid #2b3542;padding:10px 16px;max-height:40vh;overflow:auto}
+  #barBody pre{margin:0;font-size:12px;white-space:pre-wrap;word-break:break-all}
+  .err{color:var(--err)}
+  .hide{display:none}
+  .center{text-align:center;padding:34px 10px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<div id="banner">開発用の動作確認画面 — 公開環境では削除してください
+  <span>／ 製品のデザインではありません。バックエンドの挙動を操作で確かめるための画面です。</span></div>
+
+<header>
+  <h1>社員情報管理システム<small>動作確認用</small></h1>
+  <div class="switcher">
+    <span class="lbl">ログイン中：</span>
+    <button id="sw1" class="sm" onclick="switchTo('yamamoto@frontier.example.co.jp')">山本（ADMIN）</button>
+    <button id="sw2" class="sm" onclick="switchTo('watanabe@frontier.example.co.jp')">渡辺（一般社員）</button>
+    <button id="sw0" class="sm" onclick="switchTo(null)">未ログイン</button>
+  </div>
+</header>
+
+<main>
+  <!-- ============ ログイン ============ -->
+  <section id="scLogin" class="hide">
+    <div class="card" style="max-width:420px;margin:40px auto">
+      <h2>ログイン</h2>
+      <div class="muted small" style="margin-bottom:14px">シードのパスワードは <code>Password1!</code> です。</div>
+      <div style="margin-bottom:10px">
+        <label>メールアドレス</label>
+        <input id="loginEmail" value="yamamoto@frontier.example.co.jp">
+      </div>
+      <div style="margin-bottom:14px">
+        <label>パスワード</label>
+        <input id="loginPw" type="password" value="Password1!">
+      </div>
+      <button class="primary" style="width:100%" onclick="doLogin()">ログイン</button>
+      <div id="loginErr" class="err small" style="margin-top:10px"></div>
+    </div>
+  </section>
+
+  <!-- ============ 社員検索・一覧 ============ -->
+  <section id="scSearch" class="hide">
+    <div class="card">
+      <h3>検索条件</h3>
+      <div class="filters">
+        <div><label>キーワード</label><input id="fKeyword" placeholder="氏名・カナ・趣味・自己PR"></div>
+        <div><label>部署</label><select id="fDept"></select></div>
+        <div><label>雇用形態</label><select id="fEmp"></select></div>
+        <div><label>スキル（複数選択可）</label><select id="fSkill" multiple size="1" style="height:38px"></select></div>
+        <div>
+          <label>スキルの条件</label>
+          <div class="radios">
+            <label><input type="radio" name="sm" value="AND" checked> AND</label>
+            <label><input type="radio" name="sm" value="OR"> OR</label>
+          </div>
+        </div>
+        <div id="fStatusWrap"><label>在籍状態</label><select id="fStatus">
+          <option value="">在籍（既定）</option><option value="0">退職者（ADMINのみ）</option>
+        </select></div>
+        <div><label>並び順</label><select id="fSort">
+          <option value="">社員番号（既定）</option>
+          <option value="name">氏名カナ 昇順</option>
+          <option value="-name">氏名カナ 降順</option>
+          <option value="hire_date">入社日 古い順</option>
+          <option value="-hire_date">入社日 新しい順</option>
+        </select></div>
+        <div><label>1ページの件数</label><select id="fPer">
+          <option>6</option><option selected>20</option><option>50</option><option value="101">101（上限超過を試す）</option>
+        </select></div>
+      </div>
+      <div style="margin-top:13px;display:flex;gap:8px">
+        <button class="primary" onclick="page=1;search()">検索</button>
+        <button onclick="clearFilters()">条件をクリア</button>
+      </div>
+    </div>
+
+    <div id="searchMeta" class="small muted" style="margin:0 0 11px"></div>
+    <div id="searchErr"></div>
+    <div id="cards" class="cards"></div>
+    <div id="pager" class="pager"></div>
+  </section>
+
+  <!-- ============ 社員詳細 ============ -->
+  <section id="scDetail" class="hide">
+    <button class="sm" onclick="show('scSearch')" style="margin-bottom:13px">← 一覧に戻る</button>
+    <div id="detail"></div>
+  </section>
+</main>
+
+<!-- ============ 直前のリクエスト ============ -->
+<div id="bar">
+  <div id="barHead" onclick="toggleBar()">
+    <span class="ttl">直前のリクエスト</span>
+    <span class="st" id="bSt">-</span>
+    <span class="pt mono" id="bPt">まだ何も呼んでいません</span>
+    <span class="tm" id="bTm"></span>
+  </div>
+  <div id="barBody"><pre class="mono" id="bBody"></pre></div>
+</div>
+
+<script>
+const SEED_PW = 'Password1!';
+
+/* 確認コンソールと同じ保存先を使うので、どちらかでログインすれば両方に反映される */
+let auth = {token:null, refresh:null, name:null, role:null};
+try{ const s = localStorage.getItem('bc.auth'); if(s) auth = JSON.parse(s); }catch(e){}
+function saveAuth(){ try{ localStorage.setItem('bc.auth', JSON.stringify(auth)); }catch(e){} paintSwitcher(); }
+
+let masters = {dept:[], emp:[], skill:[]};
+let page = 1, lastMeta = null;
+
+/* ---------------- 共通：APIを叩いて、直前のリクエストを記録する ---------------- */
+async function api(method, path, body){
+  const headers = {};
+  if(auth.token) headers.Authorization = 'Bearer ' + auth.token;
+  if(body) headers['Content-Type'] = 'application/json';
+
+  const t0 = performance.now();
+  let res, text = '';
+  try{
+    res = await fetch(path, {method, headers, body: body ? JSON.stringify(body) : undefined});
+    text = await res.text();
+  }catch(err){
+    logReq(method, path, 0, 0, '通信に失敗しました: ' + err.message);
+    return {ok:false, status:0, data:null};
+  }
+  const ms = Math.round(performance.now() - t0);
+  let data = null;
+  try{ data = JSON.parse(text); }catch(e){}
+  logReq(method, path, res.status, ms, text);
+  return {ok:res.ok, status:res.status, data};
+}
+
+function logReq(method, path, status, ms, text){
+  document.getElementById('bPt').textContent = method + ' ' + path;
+  const st = document.getElementById('bSt');
+  st.textContent = status || '失敗';
+  st.className = 'st s' + String(status).charAt(0);
+  document.getElementById('bTm').textContent = ms + 'ms　（クリックで本文）';
+  let pretty = text;
+  try{ pretty = JSON.stringify(JSON.parse(text), null, 2); }catch(e){}
+  document.getElementById('bBody').textContent = pretty || '(本文なし)';
+}
+function toggleBar(){
+  const b = document.getElementById('barBody');
+  b.style.display = b.style.display === 'block' ? 'none' : 'block';
+}
+
+/* ---------------- 認証 ---------------- */
+async function doLogin(){
+  const email = document.getElementById('loginEmail').value;
+  const pw = document.getElementById('loginPw').value;
+  document.getElementById('loginErr').textContent = '';
+
+  const r = await api('POST', '/v1/auth/login', {email, password: pw});
+  if(!r.ok){
+    document.getElementById('loginErr').textContent =
+      'ログインできませんでした（' + r.status + '）'
+      + (r.data && r.data.error ? '：' + r.data.error.message : '');
+    return;
+  }
+  /* ログインのレスポンスは data で包まれず、トークンが直接返る */
+  auth = {token:r.data.access_token, refresh:r.data.refresh_token,
+          name:r.data.employee && r.data.employee.name, role:r.data.employee && r.data.employee.role};
+  saveAuth();
+  await boot();
+  show('scSearch');
+  search();
+}
+
+async function switchTo(email){
+  if(!email){
+    if(auth.token) await api('POST', '/v1/auth/logout');
+    auth = {token:null, refresh:null, name:null, role:null};
+    saveAuth();
+    await boot();
+    show('scSearch');
+    search();
+    return;
+  }
+  document.getElementById('loginEmail').value = email;
+  document.getElementById('loginPw').value = SEED_PW;
+  await doLogin();
+}
+
+function paintSwitcher(){
+  const map = {'山本 由紀':'sw1', '渡辺 翔':'sw2'};
+  for(const id of ['sw0','sw1','sw2']) document.getElementById(id).classList.remove('on');
+  const id = auth.name ? map[auth.name] : 'sw0';
+  if(id) document.getElementById(id).classList.add('on');
+  /* 退職者の検索はADMIN限定なので、権限が無いときは選択肢ごと隠す */
+  document.getElementById('fStatusWrap').style.display = auth.role === 'ADMIN' ? '' : 'none';
+  if(auth.role !== 'ADMIN') document.getElementById('fStatus').value = '';
+}
+
+/* ---------------- 画面の切り替え ---------------- */
+function show(id){
+  for(const s of ['scLogin','scSearch','scDetail'])
+    document.getElementById(s).classList.toggle('hide', s !== id);
+  window.scrollTo(0, 0);
+}
+
+/* ---------------- 一覧 ---------------- */
+function opt(list, idKey, nameKey, head){
+  return '<option value="">' + head + '</option>'
+    + list.map(x => '<option value="' + x[idKey] + '">' + esc(x[nameKey]) + '</option>').join('');
+}
+
+async function boot(){
+  const [d, e, s] = await Promise.all([
+    api('GET', '/v1/departments'), api('GET', '/v1/employment-types'), api('GET', '/v1/skills')
+  ]);
+  masters.dept  = (d.data && d.data.data) || [];
+  masters.emp   = (e.data && e.data.data) || [];
+  masters.skill = (s.data && s.data.data) || [];
+
+  document.getElementById('fDept').innerHTML  = opt(masters.dept, 'department_id', 'department_name', 'すべて');
+  document.getElementById('fEmp').innerHTML   = opt(masters.emp, 'employment_type_id', 'employment_type_name', 'すべて');
+  document.getElementById('fSkill').innerHTML = masters.skill
+    .map(x => '<option value="' + x.skill_id + '">' + esc(x.skill_name) + '</option>').join('');
+  document.getElementById('fSkill').size = Math.min(6, Math.max(3, masters.skill.length));
+  document.getElementById('fSkill').style.height = 'auto';
+  paintSwitcher();
+}
+
+function clearFilters(){
+  document.getElementById('fKeyword').value = '';
+  document.getElementById('fDept').value = '';
+  document.getElementById('fEmp').value = '';
+  [...document.getElementById('fSkill').options].forEach(o => o.selected = false);
+  document.getElementById('fStatus').value = '';
+  document.getElementById('fSort').value = '';
+  document.getElementById('fPer').value = '20';
+  page = 1;
+  search();
+}
+
+async function search(){
+  const q = new URLSearchParams();
+  const kw = document.getElementById('fKeyword').value.trim();
+  if(kw) q.set('keyword', kw);
+  const dp = document.getElementById('fDept').value; if(dp) q.set('department_id', dp);
+  const em = document.getElementById('fEmp').value;  if(em) q.set('employment_type_id', em);
+  const sk = [...document.getElementById('fSkill').selectedOptions].map(o => o.value);
+  if(sk.length){
+    q.set('skill_id', sk.join(','));
+    q.set('skill_match', document.querySelector('input[name=sm]:checked').value);
+  }
+  const st = document.getElementById('fStatus').value; if(st !== '') q.set('status', st);
+  const so = document.getElementById('fSort').value;   if(so) q.set('sort', so);
+  q.set('per_page', document.getElementById('fPer').value);
+  q.set('page', page);
+
+  const r = await api('GET', '/v1/employees?' + q.toString());
+  const err = document.getElementById('searchErr');
+  const box = document.getElementById('cards');
+  const meta = document.getElementById('searchMeta');
+  err.innerHTML = ''; box.innerHTML = ''; document.getElementById('pager').innerHTML = '';
+
+  if(!r.ok){
+    meta.textContent = '';
+    err.innerHTML = '<div class="card"><b class="err">' + r.status + '</b> '
+      + esc((r.data && r.data.error && r.data.error.message) || '検索できませんでした')
+      + (r.status === 403 ? '<div class="small muted" style="margin-top:6px">退職者の検索は ADMIN 限定です。右上で山本に切り替えると結果が返ります。</div>' : '')
+      + (r.status === 422 ? '<div class="small muted" style="margin-top:6px">1ページの件数は上限100です。</div>' : '')
+      + '</div>';
+    return;
+  }
+
+  const rows = r.data.data || [];
+  lastMeta = r.data.meta || null;
+  meta.textContent = lastMeta
+    ? '全' + lastMeta.total_count + '件中 ' + rows.length + '件を表示（'
+      + lastMeta.page + ' / ' + lastMeta.total_pages + 'ページ）'
+    : rows.length + '件';
+
+  if(!rows.length){
+    box.innerHTML = '<div class="center">条件に一致する社員はいません。</div>';
+    return;
+  }
+  box.innerHTML = rows.map(e => `
+    <div class="emp" onclick="openDetail(${e.employee_id})">
+      ${avatar(e.name)}
+      <div style="min-width:0">
+        <div class="nm">${esc(e.name)}</div>
+        <div class="kn">${esc(e.name_kana || '')}</div>
+        <div class="dp">${esc(e.department ? e.department.department_name : '-')}
+          ${e.position ? '／' + esc(e.position.position_name) : ''}</div>
+        <div class="chips">${(e.skills || []).slice(0,3)
+          .map(s => '<span class="chip">' + esc(s.skill_name) + '</span>').join('')}
+          ${(e.skills || []).length > 3 ? '<span class="chip plain">+' + (e.skills.length - 3) + '</span>' : ''}
+        </div>
+      </div>
+    </div>`).join('');
+
+  if(lastMeta && lastMeta.total_pages > 1){
+    document.getElementById('pager').innerHTML =
+      '<button class="sm" ' + (lastMeta.page <= 1 ? 'disabled' : '') + ' onclick="go(-1)">← 前へ</button>'
+      + '<span class="small muted">' + lastMeta.page + ' / ' + lastMeta.total_pages + '</span>'
+      + '<button class="sm" ' + (lastMeta.page >= lastMeta.total_pages ? 'disabled' : '') + ' onclick="go(1)">次へ →</button>';
+  }
+}
+function go(d){ page = Math.max(1, page + d); search(); }
+
+/* ---------------- 詳細 ---------------- */
+async function openDetail(id){
+  show('scDetail');
+  const box = document.getElementById('detail');
+  box.innerHTML = '<div class="center">読み込み中…</div>';
+
+  const r = await api('GET', '/v1/employees/' + id);
+  if(!r.ok){
+    box.innerHTML = '<div class="card"><b class="err">' + r.status + '</b> '
+      + esc((r.data && r.data.error && r.data.error.message) || '取得できませんでした')
+      + (r.status === 404 ? '<div class="small muted" style="margin-top:6px">退職者は一般社員・未ログインには404を返します（存在自体を伏せる仕様）。右上で山本に切り替えると見られます。</div>' : '')
+      + '</div>';
+    return;
+  }
+  const e = r.data.data;
+  const hasEmail = Object.prototype.hasOwnProperty.call(e, 'email');
+  const hasRole  = Object.prototype.hasOwnProperty.call(e, 'role');
+
+  box.innerHTML = `
+    <div class="card" style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap">
+      ${avatar(e.name, true)}
+      <div style="min-width:220px;flex:1">
+        <h2>${esc(e.name)}
+          <span class="badge ${e.status === 1 ? 'active' : 'retired'}">${e.status === 1 ? '在籍' : '退職'}</span>
+          ${hasRole ? '<span class="badge admin">role: ' + esc(e.role) + '</span>' : ''}
+        </h2>
+        <div class="muted small">${esc(e.name_kana || '')}　/　${esc(e.employee_code)}</div>
+        <div style="margin-top:9px">${esc(e.department ? e.department.department_name : '-')}
+          ${e.position ? '／' + esc(e.position.position_name) : ''}
+          ${e.employment_type ? '／' + esc(e.employment_type.employment_type_name) : ''}</div>
+        <div class="small muted">入社日：${esc(e.hire_date || '-')}</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>連絡先</h3>
+      ${hasEmail ? `<div class="rows">
+          <div><div class="k">メールアドレス</div><div class="v">${esc(e.email || '-')}</div></div>
+          <div><div class="k">電話番号</div><div class="v">${esc(e.tel || '-')}</div></div>
+        </div>`
+      : `<div class="hidden-note">
+           この権限ではメールアドレス・電話番号が<b>キーごと返りません</b>。
+           （現在：${auth.name ? esc(auth.name) + ' / ' + esc(auth.role) : '未ログイン'}）<br>
+           右上で山本（ADMIN）に切り替えるか、本人としてログインすると表示されます。
+         </div>`}
+    </div>
+
+    <div class="card">
+      <h3>座席</h3>
+      ${e.seat ? `<div class="rows">
+          <div><div class="k">拠点</div><div class="v">${esc(e.seat.site.site_name)}</div></div>
+          <div><div class="k">フロア</div><div class="v">${esc(e.seat.floor.floor_name)}</div></div>
+          <div><div class="k">座席番号</div><div class="v">${esc(e.seat.seat_number)}</div></div>
+        </div>` : '<div class="muted small">未着席（seat は null で返ります）</div>'}
+    </div>
+
+    <div class="card">
+      <h3>趣味・自己PR</h3>
+      <div class="rows">
+        <div><div class="k">趣味</div><div class="v">${esc(e.hobby || '-')}</div></div>
+        <div><div class="k">自己PR</div><div class="v">${esc(e.self_pr || '-')}</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>スキル（${(e.skills || []).length}）</h3>
+      ${(e.skills || []).length ? `<table class="t">
+        <tr><th>スキル</th><th>分類</th><th>習熟度</th><th>経験年数</th></tr>
+        ${e.skills.map(s => `<tr>
+          <td>${esc(s.skill_name)}</td><td class="muted">${esc(s.category || '-')}</td>
+          <td class="stars">${'★'.repeat(s.proficiency || 0)}${'☆'.repeat(3 - (s.proficiency || 0))}</td>
+          <td>${s.experience_years != null ? s.experience_years + '年' : '-'}</td></tr>`).join('')}
+        </table>` : '<div class="muted small">登録なし</div>'}
+    </div>
+
+    <div class="card">
+      <h3>資格（${(e.certifications || []).length}）</h3>
+      ${(e.certifications || []).length ? `<table class="t">
+        <tr><th>資格</th><th>取得日</th></tr>
+        ${e.certifications.map(c => '<tr><td>' + esc(c.certification_name) + '</td><td>'
+          + esc(c.acquire_date || '-') + '</td></tr>').join('')}
+        </table>` : '<div class="muted small">登録なし</div>'}
+    </div>
+
+    <div class="card">
+      <h3>担当プロジェクト（${(e.projects || []).length}）</h3>
+      ${(e.projects || []).length ? `<table class="t">
+        <tr><th>プロジェクト</th><th>担当役割</th><th>期間</th></tr>
+        ${e.projects.map(p => `<tr><td>${esc(p.project_name)}</td>
+          <td>${esc(p.role_in_project || '-')}</td>
+          <td class="muted">${esc(p.start_date || '-')} 〜 ${esc(p.end_date || '継続中')}</td></tr>`).join('')}
+        </table>` : '<div class="muted small">登録なし</div>'}
+    </div>
+
+    <div class="card">
+      <h3>顔写真</h3>
+      <div class="muted small">
+        前期は未実装（決定事項7）。<code>image_url</code> は常に null で返るため、
+        イニシャルを表示している。キー自体は残してあるので、画面側は
+        <code>image_url ? 画像 : イニシャル</code> と書ける。
+      </div>
+    </div>`;
+}
+
+/* ---------------- 小物 ---------------- */
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+/* 顔写真が無いのでイニシャルを出す。色は名前から決めて毎回同じにする */
+function avatar(name, big){
+  const p = String(name || '').trim().split(/\s+/);
+  const ini = (p[0] || '').charAt(0) + ((p[1] || '').charAt(0) || '');
+  let h = 0;
+  for(const c of String(name || '')) h = (h * 31 + c.charCodeAt(0)) % 360;
+  return '<div class="ava' + (big ? ' lg' : '') + '" style="background:hsl(' + h + ',48%,46%)">'
+    + esc(ini) + '</div>';
+}
+
+/* ---------------- 起動 ---------------- */
+(async function(){
+  await boot();
+  if(auth.token){ show('scSearch'); search(); }
+  else{ show('scSearch'); search(); }   /* 未ログインでも一覧は見られる（認証は段階適用中） */
+})();
+</script>
+</body>
+</html>
