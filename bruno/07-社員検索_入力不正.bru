@@ -1,0 +1,19 @@
+meta {
+  name: 社員検索_入力不正
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/v1/employees?per_page=101
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{employeeToken}}
+}
+
+assert {
+  res.status: eq 422
+}

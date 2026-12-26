@@ -1,6 +1,5 @@
 package jp.co.frontier.ems;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -146,7 +145,7 @@ class ProfileUpdateTest extends ApiTestBase {
                         """))
                 .andExpect(status().isOk());
 
-        mockMvc.perform(get("/v1/employees/" + employee("EMP00005").getEmployeeId()))
+        mockMvc.perform(getAsEmployee("/v1/employees/" + employee("EMP00005").getEmployeeId()))
                 .andExpect(jsonPath("$.data.hobby").value(他人の趣味));
     }
 

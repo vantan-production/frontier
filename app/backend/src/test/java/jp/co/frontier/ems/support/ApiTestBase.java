@@ -1,5 +1,6 @@
 package jp.co.frontier.ems.support;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import jp.co.frontier.ems.entity.Employee;
@@ -11,6 +12,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -32,6 +34,9 @@ public abstract class ApiTestBase {
 
     /** 開発用シードデータのパスワード（V3__dev_employees.sql） */
     protected static final String SEED_PASSWORD = "Password1!";
+
+    /** 一般社員（渡辺 翔・EMP00006） */
+    private static final String EMPLOYEE_EMAIL = "watanabe@frontier.example.co.jp";
 
     @Autowired
     protected MockMvc mockMvc;
@@ -56,6 +61,12 @@ public abstract class ApiTestBase {
     /** ログインしてアクセストークンを取得する。 */
     protected String loginAndGetAccessToken(String email) throws Exception {
         return loginJson(email, SEED_PASSWORD).get("access_token").asString();
+    }
+
+    /** 一般社員としてログインした状態の GET。閲覧者が誰でもよい参照系の確認に使う。 */
+    protected MockHttpServletRequestBuilder getAsEmployee(String path) throws Exception {
+        return get(path).header("Authorization",
+                "Bearer " + loginAndGetAccessToken(EMPLOYEE_EMAIL));
     }
 
     /** ログインのレスポンス全体を取得する。 */

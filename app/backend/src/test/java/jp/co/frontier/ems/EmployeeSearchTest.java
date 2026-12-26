@@ -32,7 +32,7 @@ class EmployeeSearchTest extends ApiTestBase {
         @Test
         @DisplayName("条件なしでは在籍者のみが社員番号順で返る")
         void 条件なし() throws Exception {
-            mockMvc.perform(get("/v1/employees"))
+            mockMvc.perform(getAsEmployee("/v1/employees"))
                     .andExpect(status().isOk())
                     // 在籍9名（退職者の田中は含まれない）
                     .andExpect(jsonPath("$.data", Matchers.hasSize(9)))
@@ -66,7 +66,7 @@ class EmployeeSearchTest extends ApiTestBase {
         void 部署() throws Exception {
             Long 開発部 = masterId("/v1/departments", "department_name", "開発部", "department_id");
 
-            mockMvc.perform(get("/v1/employees").param("department_id", 開発部.toString()))
+            mockMvc.perform(getAsEmployee("/v1/employees").param("department_id", 開発部.toString()))
                     .andExpect(status().isOk())
                     // 開発部は伊藤・渡辺・斎藤の3名（退職者の田中は除外）
                     .andExpect(jsonPath("$.data", Matchers.hasSize(3)));
@@ -78,7 +78,7 @@ class EmployeeSearchTest extends ApiTestBase {
             Long 開発部 = masterId("/v1/departments", "department_name", "開発部", "department_id");
             Long 人事部 = masterId("/v1/departments", "department_name", "人事部", "department_id");
 
-            mockMvc.perform(get("/v1/employees")
+            mockMvc.perform(getAsEmployee("/v1/employees")
                             .param("department_id", 開発部 + "," + 人事部))
                     .andExpect(status().isOk())
                     // 開発部3名 + 人事部3名
@@ -88,13 +88,13 @@ class EmployeeSearchTest extends ApiTestBase {
         @Test
         @DisplayName("キーワードは氏名・趣味・自己PRに部分一致する")
         void キーワード() throws Exception {
-            mockMvc.perform(get("/v1/employees").param("keyword", "渡辺"))
+            mockMvc.perform(getAsEmployee("/v1/employees").param("keyword", "渡辺"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.data", Matchers.hasSize(1)))
                     .andExpect(jsonPath("$.data[0].name").value("渡辺 翔"));
 
             // 趣味にも当たる（高橋 誠の趣味はゴルフ）
-            mockMvc.perform(get("/v1/employees").param("keyword", "ゴルフ"))
+            mockMvc.perform(getAsEmployee("/v1/employees").param("keyword", "ゴルフ"))
                     .andExpect(jsonPath("$.data", Matchers.hasSize(1)))
                     .andExpect(jsonPath("$.data[0].name").value("高橋 誠"));
         }
@@ -102,7 +102,7 @@ class EmployeeSearchTest extends ApiTestBase {
         @Test
         @DisplayName("キーワードは氏名カナにも当たる")
         void キーワードはカナにも当たる() throws Exception {
-            mockMvc.perform(get("/v1/employees").param("keyword", "わたなべ"))
+            mockMvc.perform(getAsEmployee("/v1/employees").param("keyword", "わたなべ"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.data", Matchers.hasSize(1)))
                     .andExpect(jsonPath("$.data[0].name").value("渡辺 翔"));
@@ -113,7 +113,7 @@ class EmployeeSearchTest extends ApiTestBase {
         void 拠点() throws Exception {
             Long 本社 = masterId("/v1/sites", "site_name", "本社", "site_id");
 
-            mockMvc.perform(get("/v1/employees").param("site_id", 本社.toString()))
+            mockMvc.perform(getAsEmployee("/v1/employees").param("site_id", 本社.toString()))
                     .andExpect(status().isOk())
                     // 本社に着席しているのは3F×4名 + 2F×3名 = 7名
                     // （財前は未着席、佐藤は技術センター）
@@ -127,7 +127,7 @@ class EmployeeSearchTest extends ApiTestBase {
                     "/v1/employment-types", "employment_type_name", "アルバイト",
                     "employment_type_id");
 
-            mockMvc.perform(get("/v1/employees").param("employment_type_id", アルバイト.toString()))
+            mockMvc.perform(getAsEmployee("/v1/employees").param("employment_type_id", アルバイト.toString()))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.data", Matchers.hasSize(1)))
                     .andExpect(jsonPath("$.data[0].name").value("小林 健太"));
@@ -176,7 +176,7 @@ class EmployeeSearchTest extends ApiTestBase {
         @Test
         @DisplayName("ORではいずれかを持つ社員が返る")
         void OR() throws Exception {
-            mockMvc.perform(get("/v1/employees")
+            mockMvc.perform(getAsEmployee("/v1/employees")
                             .param("skill_id", skillId("Java") + "," + skillId("React"))
                             .param("skill_match", "or"))
                     .andExpect(status().isOk())
@@ -189,7 +189,7 @@ class EmployeeSearchTest extends ApiTestBase {
         @DisplayName("ORで複数スキルを持つ社員が重複して返らない")
         void ORでも重複しない() throws Exception {
             // 伊藤は Java / Spring Boot / PostgreSQL の3つを持つ
-            mockMvc.perform(get("/v1/employees")
+            mockMvc.perform(getAsEmployee("/v1/employees")
                             .param("skill_id", skillId("Java") + "," + skillId("Spring Boot")
                                     + "," + skillId("PostgreSQL"))
                             .param("skill_match", "or"))
@@ -208,8 +208,9 @@ class EmployeeSearchTest extends ApiTestBase {
                             .value(Matchers.isA(Integer.class)));
         }
 
-        private MockHttpServletRequestBuilder search(String name, Object value) {
-            return get("/v1/employees").param(name, String.valueOf(value));
+        private MockHttpServletRequestBuilder search(String name, Object value)
+                throws Exception {
+            return getAsEmployee("/v1/employees").param(name, String.valueOf(value));
         }
 
         private Long skillId(String skillName) throws Exception {
@@ -224,7 +225,7 @@ class EmployeeSearchTest extends ApiTestBase {
         @Test
         @DisplayName("既定では退職者が含まれない")
         void 既定では除外() throws Exception {
-            mockMvc.perform(get("/v1/employees").param("keyword", "田中"))
+            mockMvc.perform(getAsEmployee("/v1/employees").param("keyword", "田中"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.data", Matchers.hasSize(0)));
         }
@@ -255,10 +256,10 @@ class EmployeeSearchTest extends ApiTestBase {
         }
 
         @Test
-        @DisplayName("未認証がstatus=0を指定すると403")
-        void 未認証は403() throws Exception {
+        @DisplayName("未認証は401")
+        void 未認証は401() throws Exception {
             mockMvc.perform(get("/v1/employees").param("status", "0"))
-                    .andExpect(status().isForbidden());
+                    .andExpect(status().isUnauthorized());
         }
     }
 
@@ -269,12 +270,12 @@ class EmployeeSearchTest extends ApiTestBase {
         @Test
         @DisplayName("sortで昇順・降順を切り替えられる")
         void 並び順() throws Exception {
-            mockMvc.perform(get("/v1/employees").param("sort", "hire_date"))
+            mockMvc.perform(getAsEmployee("/v1/employees").param("sort", "hire_date"))
                     .andExpect(status().isOk())
                     // 入社が最も古いのは高橋 誠（2005-04-01）
                     .andExpect(jsonPath("$.data[0].name").value("高橋 誠"));
 
-            mockMvc.perform(get("/v1/employees").param("sort", "-hire_date"))
+            mockMvc.perform(getAsEmployee("/v1/employees").param("sort", "-hire_date"))
                     .andExpect(status().isOk())
                     // 最も新しいのは佐藤 望（2026-04-01）
                     .andExpect(jsonPath("$.data[0].name").value("佐藤 望"));
@@ -284,7 +285,7 @@ class EmployeeSearchTest extends ApiTestBase {
         @Test
         @DisplayName("許可していないsortは422")
         void 不正なsort() throws Exception {
-            mockMvc.perform(get("/v1/employees").param("sort", "password_hash"))
+            mockMvc.perform(getAsEmployee("/v1/employees").param("sort", "password_hash"))
                     .andExpect(status().isUnprocessableContent())
                     .andExpect(jsonPath("$.error.details[0].field").value("sort"));
         }
@@ -292,7 +293,7 @@ class EmployeeSearchTest extends ApiTestBase {
         @Test
         @DisplayName("ページ番号は1始まりで、metaに総件数が入る")
         void ページング() throws Exception {
-            mockMvc.perform(get("/v1/employees")
+            mockMvc.perform(getAsEmployee("/v1/employees")
                             .param("per_page", "4")
                             .param("page", "1"))
                     .andExpect(status().isOk())
@@ -301,7 +302,7 @@ class EmployeeSearchTest extends ApiTestBase {
                     .andExpect(jsonPath("$.meta.total_count").value(9))
                     .andExpect(jsonPath("$.meta.total_pages").value(3));
 
-            mockMvc.perform(get("/v1/employees")
+            mockMvc.perform(getAsEmployee("/v1/employees")
                             .param("per_page", "4")
                             .param("page", "3"))
                     .andExpect(status().isOk())
@@ -313,7 +314,7 @@ class EmployeeSearchTest extends ApiTestBase {
         @Test
         @DisplayName("per_pageが上限100を超えると422")
         void per_pageの上限() throws Exception {
-            mockMvc.perform(get("/v1/employees").param("per_page", "101"))
+            mockMvc.perform(getAsEmployee("/v1/employees").param("per_page", "101"))
                     .andExpect(status().isUnprocessableContent())
                     .andExpect(jsonPath("$.error.details[0].field").value("per_page"));
         }
@@ -321,7 +322,7 @@ class EmployeeSearchTest extends ApiTestBase {
         @Test
         @DisplayName("pageが0以下だと422")
         void pageの下限() throws Exception {
-            mockMvc.perform(get("/v1/employees").param("page", "0"))
+            mockMvc.perform(getAsEmployee("/v1/employees").param("page", "0"))
                     .andExpect(status().isUnprocessableContent());
         }
     }
@@ -329,7 +330,7 @@ class EmployeeSearchTest extends ApiTestBase {
     /** マスタ名から ID を引く。シードの採番に依存しないようにするため。 */
     private Long masterId(String path, String nameKey, String nameValue, String idKey)
             throws Exception {
-        String body = mockMvc.perform(get(path)).andReturn().getResponse().getContentAsString();
+        String body = mockMvc.perform(getAsEmployee(path)).andReturn().getResponse().getContentAsString();
         for (var node : json(body).get("data")) {
             if (nameValue.equals(node.get(nameKey).asString())) {
                 return node.get(idKey).asLong();

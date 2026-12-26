@@ -1,0 +1,22 @@
+meta {
+  name: 社員詳細_他人_一般社員
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/v1/employees/{{otherId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{employeeToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.data.name: eq 伊藤 大輔
+  res.body.data.email: isUndefined
+  res.body.data.tel: isUndefined
+}

@@ -1,0 +1,17 @@
+meta {
+  name: 拠点_未ログイン
+  type: http
+  seq: 13
+}
+
+get {
+  url: {{baseUrl}}/v1/sites
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 401
+  res.body.error.code: eq UNAUTHORIZED
+  res.body.data: isUndefined
+}

@@ -1,0 +1,20 @@
+meta {
+  name: 社員詳細_他人_ADMIN
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{baseUrl}}/v1/employees/{{otherId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.data.email: isString
+}

@@ -1,0 +1,20 @@
+meta {
+  name: 社員検索_退職者_権限なし
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/v1/employees?status=0
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{employeeToken}}
+}
+
+assert {
+  res.status: eq 403
+  res.body.error.code: eq FORBIDDEN
+}

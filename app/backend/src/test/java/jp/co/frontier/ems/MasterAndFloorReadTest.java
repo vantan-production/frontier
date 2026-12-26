@@ -1,6 +1,5 @@
 package jp.co.frontier.ems;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -24,7 +23,7 @@ class MasterAndFloorReadTest extends ApiTestBase {
         @Test
         @DisplayName("部署一覧が返る")
         void 部署() throws Exception {
-            mockMvc.perform(get("/v1/departments"))
+            mockMvc.perform(getAsEmployee("/v1/departments"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.data", Matchers.hasSize(5)))
                     .andExpect(jsonPath("$.data[0].department_name").value("経営企画部"));
@@ -34,7 +33,7 @@ class MasterAndFloorReadTest extends ApiTestBase {
         @Test
         @DisplayName("役職一覧は序列（rank）順で返る")
         void 役職() throws Exception {
-            mockMvc.perform(get("/v1/positions"))
+            mockMvc.perform(getAsEmployee("/v1/positions"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.data", Matchers.hasSize(5)))
                     .andExpect(jsonPath("$.data[0].position_name").value("社長"))
@@ -45,7 +44,7 @@ class MasterAndFloorReadTest extends ApiTestBase {
         @Test
         @DisplayName("雇用形態一覧が返る")
         void 雇用形態() throws Exception {
-            mockMvc.perform(get("/v1/employment-types"))
+            mockMvc.perform(getAsEmployee("/v1/employment-types"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.data", Matchers.hasSize(4)))
                     .andExpect(jsonPath("$.data[0].employment_type_name").value("正社員"));
@@ -54,7 +53,7 @@ class MasterAndFloorReadTest extends ApiTestBase {
         @Test
         @DisplayName("スキル一覧は分類つきで返る")
         void スキル() throws Exception {
-            mockMvc.perform(get("/v1/skills"))
+            mockMvc.perform(getAsEmployee("/v1/skills"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.data", Matchers.hasSize(14)))
                     .andExpect(jsonPath("$.data[0].skill_name").exists())
@@ -64,7 +63,7 @@ class MasterAndFloorReadTest extends ApiTestBase {
         @Test
         @DisplayName("資格一覧が返る")
         void 資格() throws Exception {
-            mockMvc.perform(get("/v1/certifications"))
+            mockMvc.perform(getAsEmployee("/v1/certifications"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.data", Matchers.hasSize(6)));
         }
@@ -72,7 +71,7 @@ class MasterAndFloorReadTest extends ApiTestBase {
         @Test
         @DisplayName("プロジェクト一覧は継続中（end_date が null）を含んで返る")
         void プロジェクト() throws Exception {
-            mockMvc.perform(get("/v1/projects"))
+            mockMvc.perform(getAsEmployee("/v1/projects"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.data", Matchers.hasSize(3)))
                     // 開始日の新しい順なので先頭は人事システム更新（継続中）
@@ -88,7 +87,7 @@ class MasterAndFloorReadTest extends ApiTestBase {
         @Test
         @DisplayName("拠点一覧が返る")
         void 拠点一覧() throws Exception {
-            mockMvc.perform(get("/v1/sites"))
+            mockMvc.perform(getAsEmployee("/v1/sites"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.data", Matchers.hasSize(2)))
                     .andExpect(jsonPath("$.data[0].site_name").value("本社"))
@@ -100,7 +99,7 @@ class MasterAndFloorReadTest extends ApiTestBase {
         void フロア一覧() throws Exception {
             Long siteId = 本社のID();
 
-            mockMvc.perform(get("/v1/sites/" + siteId + "/floors"))
+            mockMvc.perform(getAsEmployee("/v1/sites/" + siteId + "/floors"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.data", Matchers.hasSize(3)))
                     .andExpect(jsonPath("$.data[0].floor_number").value(1))
@@ -111,7 +110,7 @@ class MasterAndFloorReadTest extends ApiTestBase {
         @Test
         @DisplayName("存在しない拠点のフロア一覧は404")
         void 存在しない拠点() throws Exception {
-            mockMvc.perform(get("/v1/sites/999999/floors"))
+            mockMvc.perform(getAsEmployee("/v1/sites/999999/floors"))
                     .andExpect(status().isNotFound())
                     .andExpect(jsonPath("$.error.code").value("NOT_FOUND"));
         }
@@ -121,7 +120,7 @@ class MasterAndFloorReadTest extends ApiTestBase {
         void 座席一覧() throws Exception {
             Long floorId = 本社3階のID();
 
-            mockMvc.perform(get("/v1/floors/" + floorId + "/seats"))
+            mockMvc.perform(getAsEmployee("/v1/floors/" + floorId + "/seats"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.data.floor.floor_name").value("3階"))
                     // 本社3階は座席46席（V4のフロア図どおり）、うち4席に在席
@@ -142,7 +141,7 @@ class MasterAndFloorReadTest extends ApiTestBase {
         void 座席一覧に機密項目は含まれない() throws Exception {
             Long floorId = 本社3階のID();
 
-            mockMvc.perform(get("/v1/floors/" + floorId + "/seats"))
+            mockMvc.perform(getAsEmployee("/v1/floors/" + floorId + "/seats"))
                     .andExpect(jsonPath("$.data.seats[0].employee.email").doesNotExist())
                     .andExpect(jsonPath("$.data.seats[0].employee.tel").doesNotExist());
         }
@@ -150,7 +149,7 @@ class MasterAndFloorReadTest extends ApiTestBase {
         @Test
         @DisplayName("存在しないフロアの座席一覧は404")
         void 存在しないフロア() throws Exception {
-            mockMvc.perform(get("/v1/floors/999999/seats"))
+            mockMvc.perform(getAsEmployee("/v1/floors/999999/seats"))
                     .andExpect(status().isNotFound());
         }
 
@@ -159,7 +158,7 @@ class MasterAndFloorReadTest extends ApiTestBase {
         void 社員の座席() throws Exception {
             Long id = employee("EMP00005").getEmployeeId();
 
-            mockMvc.perform(get("/v1/employees/" + id + "/seat"))
+            mockMvc.perform(getAsEmployee("/v1/employees/" + id + "/seat"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.data.seat_number").value("2F-B01"))
                     .andExpect(jsonPath("$.data.floor.floor_name").value("2階"))
@@ -172,7 +171,7 @@ class MasterAndFloorReadTest extends ApiTestBase {
         void 未着席の社員() throws Exception {
             Long id = employee("EMP00008").getEmployeeId();
 
-            mockMvc.perform(get("/v1/employees/" + id + "/seat"))
+            mockMvc.perform(getAsEmployee("/v1/employees/" + id + "/seat"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.data").value(Matchers.nullValue()));
         }
@@ -180,7 +179,7 @@ class MasterAndFloorReadTest extends ApiTestBase {
         @Test
         @DisplayName("存在しない社員の座席取得は404")
         void 存在しない社員() throws Exception {
-            mockMvc.perform(get("/v1/employees/999999/seat"))
+            mockMvc.perform(getAsEmployee("/v1/employees/999999/seat"))
                     .andExpect(status().isNotFound());
         }
 
@@ -189,7 +188,7 @@ class MasterAndFloorReadTest extends ApiTestBase {
         }
 
         private Long 本社3階のID() throws Exception {
-            String body = mockMvc.perform(get("/v1/sites/" + 本社のID() + "/floors"))
+            String body = mockMvc.perform(getAsEmployee("/v1/sites/" + 本社のID() + "/floors"))
                     .andReturn().getResponse().getContentAsString();
             // 階数順なので3階は3件目
             return json(body).get("data").get(2).get("floor_id").asLong();
@@ -197,7 +196,7 @@ class MasterAndFloorReadTest extends ApiTestBase {
 
         private String sites() {
             try {
-                return mockMvc.perform(get("/v1/sites"))
+                return mockMvc.perform(getAsEmployee("/v1/sites"))
                         .andReturn().getResponse().getContentAsString();
             } catch (Exception e) {
                 throw new IllegalStateException(e);

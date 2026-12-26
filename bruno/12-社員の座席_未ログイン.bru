@@ -1,0 +1,17 @@
+meta {
+  name: 社員の座席_未ログイン
+  type: http
+  seq: 12
+}
+
+get {
+  url: {{baseUrl}}/v1/employees/{{otherId}}/seat
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 401
+  res.body.error.code: eq UNAUTHORIZED
+  res.body.data: isUndefined
+}

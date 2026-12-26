@@ -1,5 +1,6 @@
 package jp.co.frontier.ems.config;
 
+import jakarta.servlet.DispatcherType;
 import jp.co.frontier.ems.common.ApiPaths;
 import jp.co.frontier.ems.security.RestAuthenticationEntryPoint;
 import jp.co.frontier.ems.security.TokenAuthFilter;
@@ -19,16 +20,11 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 /**
  * Spring Security の設定。
  *
- * <p><b>認証の適用範囲は段階的に広げている。</b> 現在トークンが必須なのは
- * {@code POST /v1/auth/logout} と {@code /v1/me} 配下のみで、それ以外は
- * 認証なしでも通る。
- * 仕様書では「認証不要なのは login / refresh / accounts の3本のみ」だが、
- * 一気に切り替えるとフロント側のログイン実装が終わるまで画面が何も表示できなくなるため、
- * 並行して作業できるようこの形にしている。
- *
- * <p><b>TODO: フロント側のログイン実装が完了したら、{@code anyRequest()} を
- * {@code permitAll()} から {@code authenticated()} に変更する。</b>
- * 切り替え後は認証不要の3本以外すべてにトークンが必要になる。
+ * <p><b>既定でトークン必須。</b> 認証なしで通すのは、仕様書（API設計仕様書 1章）が決めた
+ * {@code login} / {@code refresh} / {@code accounts} の3本だけ。
+ * エンドポイントを足したときに書き忘れても公開されないよう、{@code anyRequest()} は
+ * {@code authenticated()} にしている。3本以外が401になることは
+ * {@code AuthRequiredTest} が全エンドポイントについて確認する。
  *
  * <p><b>ADMIN 限定の操作はここに書かない。</b> {@code @EnableMethodSecurity} を
  * 有効にしているので、サービスやコントローラのメソッドに
@@ -66,14 +62,14 @@ public class SecurityConfig {
                                 ApiPaths.V1 + "/auth/login",
                                 ApiPaths.V1 + "/auth/refresh",
                                 ApiPaths.V1 + "/accounts").permitAll()
-                        // 失効対象のトークンを特定する必要があるので認証必須
-                        .requestMatchers(HttpMethod.POST,
-                                ApiPaths.V1 + "/auth/logout").authenticated()
-                        // 本人限定のエンドポイント。誰が本人なのかが決まらないと動かない
-                        .requestMatchers(ApiPaths.V1 + "/me", ApiPaths.V1 + "/me/**")
-                                .authenticated()
-                        // TODO: フロントのログイン実装後 authenticated() に変更する
-                        .anyRequest().permitAll())
+                        // 開発用の確認ページ（HTMLのみ）。この画面の中でログインするため、
+                        // 開くだけなら認証を求めない。公開前にファイルごと削除する（README参照）
+                        .requestMatchers(HttpMethod.GET,
+                                "/backend-screens.html",
+                                "/backend-console.html").permitAll()
+                        // エラー画面への内部転送まで弾くと、本来のステータスが401に化ける
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                        .anyRequest().authenticated())
                 // 認可の判定より前にトークンを検証する必要があるため、
                 // 標準のユーザー名/パスワード認証フィルタの手前に差し込む
                 .addFilterBefore(tokenAuthFilter, UsernamePasswordAuthenticationFilter.class);

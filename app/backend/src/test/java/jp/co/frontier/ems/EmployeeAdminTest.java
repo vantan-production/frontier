@@ -77,14 +77,13 @@ class EmployeeAdminTest extends ApiTestBase {
                     .andExpect(status().isForbidden());
         }
 
-        /** 未認証でも403。ログインすれば通るのかを区別して返さないため。 */
         @Test
-        @DisplayName("未認証でも403（401ではない）")
-        void 未認証は403() throws Exception {
+        @DisplayName("未認証は401")
+        void 未認証は401() throws Exception {
             mockMvc.perform(post("/v1/employees")
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(新規社員のJSON("EMP90002", "新人 次郎", "n2@frontier.example.co.jp")))
-                    .andExpect(status().isForbidden());
+                    .andExpect(status().isUnauthorized());
         }
     }
 
@@ -485,7 +484,7 @@ class EmployeeAdminTest extends ApiTestBase {
 
     private Long masterId(String path, String nameKey, String nameValue, String idKey)
             throws Exception {
-        String body = mockMvc.perform(get(path)).andReturn().getResponse().getContentAsString();
+        String body = mockMvc.perform(getAsEmployee(path)).andReturn().getResponse().getContentAsString();
         for (var node : json(body).get("data")) {
             if (nameValue.equals(node.get(nameKey).asString())) {
                 return node.get(idKey).asLong();
