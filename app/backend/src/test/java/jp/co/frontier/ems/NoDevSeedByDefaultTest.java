@@ -23,7 +23,8 @@ import org.springframework.test.web.servlet.MockMvc;
  *
  * <p>{@code ApiTestBase} は dev プロファイルで動くので、継承しないこと。
  */
-@SpringBootTest
+// 手元で SPRING_PROFILES_ACTIVE=dev を設定していても、指定なしの状態で確かめる
+@SpringBootTest(properties = "spring.profiles.active=")
 @AutoConfigureMockMvc
 @Import(TestcontainersConfig.class)
 class NoDevSeedByDefaultTest {
