@@ -188,7 +188,7 @@ docker compose up -d --build      # コードを変えた後に作り直す
 起動中のバックエンドに対して、ログインの要否と権限を確かめる。データは書き換えない。
 
 ```bash
-cd bruno
+cd ../bruno
 cp .env.example .env              # SEED_PASSWORD にシードのパスワードを書く
 bru run -r --env local
 ```
