@@ -11,6 +11,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,6 +28,7 @@ import tools.jackson.databind.ObjectMapper;
  * 社員番号の順とは一致しない）。テストでは必ず社員番号から引くこと。
  */
 @SpringBootTest
+@ActiveProfiles("dev")
 @AutoConfigureMockMvc
 @Import(TestcontainersConfig.class)
 @Transactional
