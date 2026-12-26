@@ -476,7 +476,7 @@ async function switchTo(email){
     auth = {token:null, refresh:null, name:null, role:null};
     saveAuth();
     await boot();
-    goTab(currentTab === 'scProfile' || currentTab === 'scAdmin' ? 'scSearch' : currentTab);
+    goTab('scLogin');
     return;
   }
   document.getElementById('loginEmail').value = email;
@@ -500,9 +500,9 @@ function paintSwitcher(){
 
 /* ---------------- タブ ---------------- */
 const TABS = [
-  {id:'scSearch',  label:'社員検索'},
-  {id:'scMap',     label:'座席図'},
-  {id:'scThanks',  label:'サンクスメッセージ'},
+  {id:'scSearch',  label:'社員検索',         need:'login'},
+  {id:'scMap',     label:'座席図',           need:'login'},
+  {id:'scThanks',  label:'サンクスメッセージ', need:'login'},
   {id:'scProfile', label:'プロフィール編集', need:'login'},
   {id:'scReq',     label:'変更申請',        need:'login'},
   {id:'scAdmin',   label:'社員情報管理',     need:'admin', tag:'ADMIN'},
@@ -538,6 +538,8 @@ function opt(list, idKey, nameKey, head){
 }
 
 async function boot(){
+  /* ログイン前は何も読めない（認証不要なのは login / refresh / accounts の3本だけ） */
+  if(!auth.token){ paintSwitcher(); return; }
   const [d, p, e, s, c, pr, sites, emps] = await Promise.all([
     api('GET','/v1/departments'), api('GET','/v1/positions'), api('GET','/v1/employment-types'),
     api('GET','/v1/skills'), api('GET','/v1/certifications'), api('GET','/v1/projects'),
@@ -643,7 +645,7 @@ async function openDetail(id){
   const r = await api('GET', '/v1/employees/' + id);
   if(!r.ok){
     box.innerHTML = errHtml(r, r.status === 404
-      ? '退職者は一般社員・未ログインには404を返します（存在自体を伏せる仕様）。右上で山本に切り替えると見られます。' : '');
+      ? '退職者は一般社員には404を返します（存在自体を伏せる仕様）。右上で山本に切り替えると見られます。' : '');
     return;
   }
   const e = r.data.data;
@@ -1446,7 +1448,7 @@ function avatar(name, big){
 /* ---------------- 起動 ---------------- */
 (async function(){
   await boot();
-  goTab('scSearch');   /* 未ログインでも一覧は見られる（認証は段階適用中） */
+  goTab(auth.token ? 'scSearch' : 'scLogin');
 })();
 </script>
 </body>

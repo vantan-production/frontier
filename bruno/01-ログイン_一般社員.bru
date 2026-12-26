@@ -1,0 +1,24 @@
+meta {
+  name: ログイン_一般社員
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/v1/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {"email":"watanabe@frontier.example.co.jp","password":"{{process.env.SEED_PASSWORD}}"}
+}
+
+script:post-response {
+  bru.setVar("employeeToken", res.body.access_token);
+}
+
+assert {
+  res.status: eq 200
+  res.body.access_token: isString
+}

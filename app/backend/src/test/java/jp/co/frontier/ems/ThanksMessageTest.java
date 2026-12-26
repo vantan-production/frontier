@@ -1,6 +1,5 @@
 package jp.co.frontier.ems;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -147,7 +146,7 @@ class ThanksMessageTest extends ApiTestBase {
         @Test
         @DisplayName("新着順で返る")
         void 新着順() throws Exception {
-            mockMvc.perform(get("/v1/thanks-messages"))
+            mockMvc.perform(getAsEmployee("/v1/thanks-messages"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.data", Matchers.hasSize(5)))
                     // シードで最も新しいのは財前→中村（10/17）
@@ -170,7 +169,7 @@ class ThanksMessageTest extends ApiTestBase {
                                     """.formatted(宛先)))
                     .andExpect(status().isCreated());
 
-            mockMvc.perform(get("/v1/thanks-messages"))
+            mockMvc.perform(getAsEmployee("/v1/thanks-messages"))
                     .andExpect(jsonPath("$.data", Matchers.hasSize(6)))
                     .andExpect(jsonPath("$.data[0].body").value("最新のメッセージ"));
         }
@@ -178,7 +177,7 @@ class ThanksMessageTest extends ApiTestBase {
         @Test
         @DisplayName("ページングできる")
         void ページング() throws Exception {
-            mockMvc.perform(get("/v1/thanks-messages")
+            mockMvc.perform(getAsEmployee("/v1/thanks-messages")
                             .param("per_page", "2")
                             .param("page", "2"))
                     .andExpect(status().isOk())
@@ -190,7 +189,7 @@ class ThanksMessageTest extends ApiTestBase {
         @Test
         @DisplayName("per_pageの上限超過は422")
         void per_pageの上限() throws Exception {
-            mockMvc.perform(get("/v1/thanks-messages").param("per_page", "101"))
+            mockMvc.perform(getAsEmployee("/v1/thanks-messages").param("per_page", "101"))
                     .andExpect(status().isUnprocessableContent())
                     .andExpect(jsonPath("$.error.details[0].field").value("per_page"));
         }
@@ -206,7 +205,7 @@ class ThanksMessageTest extends ApiTestBase {
             Long 中村 = employee("EMP00003").getEmployeeId();
 
             // 中村は山本へ1件送信、財前から1件受信
-            mockMvc.perform(get("/v1/employees/" + 中村 + "/thanks-messages"))
+            mockMvc.perform(getAsEmployee("/v1/employees/" + 中村 + "/thanks-messages"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.data", Matchers.hasSize(2)));
         }
@@ -216,7 +215,7 @@ class ThanksMessageTest extends ApiTestBase {
         void 送信分のみ() throws Exception {
             Long 中村 = employee("EMP00003").getEmployeeId();
 
-            mockMvc.perform(get("/v1/employees/" + 中村 + "/thanks-messages")
+            mockMvc.perform(getAsEmployee("/v1/employees/" + 中村 + "/thanks-messages")
                             .param("type", "sent"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.data", Matchers.hasSize(1)))
@@ -228,7 +227,7 @@ class ThanksMessageTest extends ApiTestBase {
         void 受信分のみ() throws Exception {
             Long 中村 = employee("EMP00003").getEmployeeId();
 
-            mockMvc.perform(get("/v1/employees/" + 中村 + "/thanks-messages")
+            mockMvc.perform(getAsEmployee("/v1/employees/" + 中村 + "/thanks-messages")
                             .param("type", "received"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.data", Matchers.hasSize(1)))
@@ -240,7 +239,7 @@ class ThanksMessageTest extends ApiTestBase {
         void やりとりなし() throws Exception {
             Long 佐藤 = employee("EMP00009").getEmployeeId();
 
-            mockMvc.perform(get("/v1/employees/" + 佐藤 + "/thanks-messages"))
+            mockMvc.perform(getAsEmployee("/v1/employees/" + 佐藤 + "/thanks-messages"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.data", Matchers.hasSize(0)))
                     .andExpect(jsonPath("$.meta.total_count").value(0));
@@ -249,7 +248,7 @@ class ThanksMessageTest extends ApiTestBase {
         @Test
         @DisplayName("存在しない社員は404")
         void 存在しない社員() throws Exception {
-            mockMvc.perform(get("/v1/employees/999999/thanks-messages"))
+            mockMvc.perform(getAsEmployee("/v1/employees/999999/thanks-messages"))
                     .andExpect(status().isNotFound());
         }
 
@@ -258,7 +257,7 @@ class ThanksMessageTest extends ApiTestBase {
         void typeが不正() throws Exception {
             Long 中村 = employee("EMP00003").getEmployeeId();
 
-            mockMvc.perform(get("/v1/employees/" + 中村 + "/thanks-messages")
+            mockMvc.perform(getAsEmployee("/v1/employees/" + 中村 + "/thanks-messages")
                             .param("type", "bogus"))
                     .andExpect(status().isUnprocessableContent());
         }

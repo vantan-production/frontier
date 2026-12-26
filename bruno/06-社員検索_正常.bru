@@ -1,0 +1,24 @@
+meta {
+  name: 社員検索_正常
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/v1/employees?keyword=伊藤
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{employeeToken}}
+}
+
+script:post-response {
+  bru.setVar("otherId", res.body.data[0].employee_id);
+}
+
+assert {
+  res.status: eq 200
+  res.body.data.length: eq 1
+}

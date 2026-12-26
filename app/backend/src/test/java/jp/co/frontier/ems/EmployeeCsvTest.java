@@ -265,7 +265,7 @@ class EmployeeCsvTest extends ApiTestBase {
     }
 
     private Long 部署ID(String name) throws Exception {
-        String body = mockMvc.perform(get("/v1/departments"))
+        String body = mockMvc.perform(getAsEmployee("/v1/departments"))
                 .andReturn().getResponse().getContentAsString();
         for (var node : json(body).get("data")) {
             if (name.equals(node.get("department_name").asString())) {

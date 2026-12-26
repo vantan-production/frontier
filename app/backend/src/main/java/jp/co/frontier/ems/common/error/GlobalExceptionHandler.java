@@ -80,8 +80,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
      * <p>{@code AuthorizationDeniedException} は
      * {@code AccessDeniedException} の派生なので、こちらで両方受けられる。
      *
-     * <p>未認証でも 403 を返す。「ログインすれば通るのか、権限が足りないのか」を
-     * 区別して返すと、ADMIN専用エンドポイントの存在を手がかりにされるため。
+     * <p>ここに来るのはログイン済みの利用者だけ。未認証のリクエストは手前の
+     * {@code SecurityConfig} が 401 で止める。
      */
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ErrorResponse> handleAccessDenied(AccessDeniedException e) {

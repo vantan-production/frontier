@@ -1,0 +1,17 @@
+meta {
+  name: CSV出力_未ログイン
+  type: http
+  seq: 16
+}
+
+get {
+  url: {{baseUrl}}/v1/employees/export
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 401
+  res.body.error.code: eq UNAUTHORIZED
+  res.body.data: isUndefined
+}

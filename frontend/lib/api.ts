@@ -113,8 +113,7 @@ function sessionExpired() {
 /**
  * 認証付きで API を呼ぶ。期限切れなら再発行して1回だけやり直す。
  *
- * セッションが無いときは送信しない。バックエンドは現在、多くの API を
- * 未認証でも通すため、黙って匿名の結果を表示してしまうのを防ぐ。
+ * セッションが無いときは、401 になると分かっているので送信しない。
  */
 export async function apiFetch(path: string, init: RequestInit = {}) {
   let session = readSession();

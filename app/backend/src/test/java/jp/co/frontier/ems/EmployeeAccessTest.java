@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
  * 社員情報の閲覧制御とエラー形式のテスト。
  *
  * <p>機密項目の出し分けは漏れると個人情報が露出するため、
- * 閲覧者の4パターンすべてを確認する。
+ * 閲覧者の4パターン（本人・ADMIN・一般社員・未認証）すべてを確認する。
  */
 class EmployeeAccessTest extends ApiTestBase {
 
@@ -32,13 +32,12 @@ class EmployeeAccessTest extends ApiTestBase {
     class 機密項目 {
 
         @Test
-        @DisplayName("未認証では他人のemail/telがキーごと省略される")
+        @DisplayName("未認証では401で、社員情報を何も返さない")
         void 未認証() throws Exception {
             mockMvc.perform(get(詳細(他人の社員番号)))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.data.name").value("伊藤 大輔"))
-                    .andExpect(jsonPath("$.data.email").doesNotExist())
-                    .andExpect(jsonPath("$.data.tel").doesNotExist());
+                    .andExpect(status().isUnauthorized())
+                    .andExpect(jsonPath("$.error.code").value("UNAUTHORIZED"))
+                    .andExpect(jsonPath("$.data").doesNotExist());
         }
 
         @Test
@@ -145,13 +144,6 @@ class EmployeeAccessTest extends ApiTestBase {
             mockMvc.perform(get(詳細(他人の社員番号)).header("Authorization", "Bearer " + token))
                     .andExpect(jsonPath("$.data.role").doesNotExist());
         }
-
-        @Test
-        @DisplayName("未認証では role は省略される")
-        void 未認証() throws Exception {
-            mockMvc.perform(get(詳細(他人の社員番号)))
-                    .andExpect(jsonPath("$.data.role").doesNotExist());
-        }
     }
 
     @Nested
@@ -173,10 +165,10 @@ class EmployeeAccessTest extends ApiTestBase {
         }
 
         @Test
-        @DisplayName("未認証にも404")
+        @DisplayName("未認証は401（在籍・退職を区別できない）")
         void 未認証() throws Exception {
             mockMvc.perform(get(詳細(退職者の社員番号)))
-                    .andExpect(status().isNotFound());
+                    .andExpect(status().isUnauthorized());
         }
 
         @Test
@@ -209,7 +201,7 @@ class EmployeeAccessTest extends ApiTestBase {
         @Test
         @DisplayName("image_url は常に null で、キー自体は存在する")
         void image_urlはnull() throws Exception {
-            mockMvc.perform(get(詳細(他人の社員番号)))
+            mockMvc.perform(getAsEmployee(詳細(他人の社員番号)))
                     .andExpect(status().isOk())
                     // 画面側がイニシャル表示にフォールバックできるよう、キーは残す
                     .andExpect(jsonPath("$.data.image_url").value(Matchers.nullValue()));
@@ -243,7 +235,7 @@ class EmployeeAccessTest extends ApiTestBase {
         @Test
         @DisplayName("区分値は数値で返る（statusとproficiency）")
         void 区分値は数値() throws Exception {
-            mockMvc.perform(get(詳細(他人の社員番号)))
+            mockMvc.perform(getAsEmployee(詳細(他人の社員番号)))
                     .andExpect(jsonPath("$.data.status").value(1))
                     .andExpect(jsonPath("$.data.skills[0].proficiency")
                             .value(Matchers.isA(Integer.class)));
@@ -252,7 +244,7 @@ class EmployeeAccessTest extends ApiTestBase {
         @Test
         @DisplayName("座席には拠点名とフロア名が含まれる")
         void 座席の入れ子() throws Exception {
-            mockMvc.perform(get(詳細(他人の社員番号)))
+            mockMvc.perform(getAsEmployee(詳細(他人の社員番号)))
                     .andExpect(jsonPath("$.data.seat.seat_number").value("2F-B01"))
                     .andExpect(jsonPath("$.data.seat.floor.floor_name").value("2階"))
                     .andExpect(jsonPath("$.data.seat.site.site_name").value("本社"));
@@ -262,7 +254,7 @@ class EmployeeAccessTest extends ApiTestBase {
         @DisplayName("未着席の社員はseatがnullで200")
         void 未着席() throws Exception {
             // 財前 修（EMP00008）はシードで座席未割当
-            mockMvc.perform(get(詳細("EMP00008")))
+            mockMvc.perform(getAsEmployee(詳細("EMP00008")))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.data.seat").value(Matchers.nullValue()))
                     // キー自体は存在する（省略されるのは email / tel のみ）
@@ -272,7 +264,7 @@ class EmployeeAccessTest extends ApiTestBase {
         @Test
         @DisplayName("一覧は data で包まれる")
         void dataで包まれる() throws Exception {
-            mockMvc.perform(get("/v1/departments"))
+            mockMvc.perform(getAsEmployee("/v1/departments"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.data").isArray())
                     .andExpect(jsonPath("$.data[0].department_name").exists());
@@ -292,7 +284,7 @@ class EmployeeAccessTest extends ApiTestBase {
         @Test
         @DisplayName("存在しないURLは404 NOT_FOUND（500にならない）")
         void 存在しないURL() throws Exception {
-            mockMvc.perform(get("/v1/nonexistent"))
+            mockMvc.perform(getAsEmployee("/v1/nonexistent"))
                     .andExpect(status().isNotFound())
                     .andExpect(jsonPath("$.error.code").value("NOT_FOUND"));
         }
@@ -300,7 +292,9 @@ class EmployeeAccessTest extends ApiTestBase {
         @Test
         @DisplayName("許可されないメソッドは405（500にならない）")
         void 許可されないメソッド() throws Exception {
-            mockMvc.perform(delete("/v1/departments"))
+            String token = loginAndGetAccessToken(一般社員のメール);
+
+            mockMvc.perform(delete("/v1/departments").header("Authorization", "Bearer " + token))
                     .andExpect(status().isMethodNotAllowed())
                     .andExpect(jsonPath("$.error.code").value("METHOD_NOT_ALLOWED"));
         }
@@ -308,7 +302,7 @@ class EmployeeAccessTest extends ApiTestBase {
         @Test
         @DisplayName("存在しない社員IDは404")
         void 存在しない社員ID() throws Exception {
-            mockMvc.perform(get("/v1/employees/999999"))
+            mockMvc.perform(getAsEmployee("/v1/employees/999999"))
                     .andExpect(status().isNotFound())
                     .andExpect(jsonPath("$.error.code").value("NOT_FOUND"));
         }

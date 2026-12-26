@@ -309,7 +309,7 @@ class MasterAdminTest extends ApiTestBase {
         void 座席が残るフロア() throws Exception {
             String token = loginAndGetAccessToken(ADMIN_EMAIL);
             Long siteId = masterId("/v1/sites", "site_name", "本社", "site_id");
-            String floors = mockMvc.perform(get("/v1/sites/" + siteId + "/floors"))
+            String floors = mockMvc.perform(getAsEmployee("/v1/sites/" + siteId + "/floors"))
                     .andReturn().getResponse().getContentAsString();
             Long floorId = json(floors).get("data").get(2).get("floor_id").asLong();
 
@@ -346,7 +346,7 @@ class MasterAdminTest extends ApiTestBase {
 
     private Long masterId(String path, String nameKey, String nameValue, String idKey)
             throws Exception {
-        String body = mockMvc.perform(get(path)).andReturn().getResponse().getContentAsString();
+        String body = mockMvc.perform(getAsEmployee(path)).andReturn().getResponse().getContentAsString();
         for (var node : json(body).get("data")) {
             if (nameValue.equals(node.get(nameKey).asString())) {
                 return node.get(idKey).asLong();

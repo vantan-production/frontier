@@ -1,0 +1,21 @@
+meta {
+  name: 社員検索_無効なトークン
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/v1/employees
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: invalid-token
+}
+
+assert {
+  res.status: eq 401
+  res.body.error.code: eq UNAUTHORIZED
+  res.body.data: isUndefined
+}

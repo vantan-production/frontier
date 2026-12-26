@@ -1,0 +1,24 @@
+meta {
+  name: ログイン_ADMIN
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/v1/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {"email":"yamamoto@frontier.example.co.jp","password":"{{process.env.SEED_PASSWORD}}"}
+}
+
+script:post-response {
+  bru.setVar("adminToken", res.body.access_token);
+}
+
+assert {
+  res.status: eq 200
+  res.body.access_token: isString
+}
